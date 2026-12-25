@@ -1,1 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>نظام إدارة الغازات الطبية | تجمع جازان الصحي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jhc: '#0F5C4D',
+            jhcLight: '#1A8B74',
+            primary: '#1B4F72',
+            secondary: '#2874A6',
+            danger: '#C0392B',
+            warning: '#D68910'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+    * { font-family: 'Tajawal', sans-serif; }
+    body { background: #eef3f7; }
+    .card { background: #ffffff; border-radius: 16px; box-shadow: 0 4px 18px rgba(15, 92, 77, 0.07); border: 1px solid rgba(15,92,77,0.08); }
+    .btn-jhc { background: linear-gradient(135deg, #0F5C4D, #1A8B74); color: #fff; }
+    .btn-jhc:hover { opacity: 0.94; }
+    .btn-primary { background: #1B4F72; color: #fff; }
+    .btn-primary:hover { background: #154360; }
+    .input-field {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 15px; transition: 0.2s; background: #fff;
+    }
+    .input-field:focus { outline: none; border-color: #0F5C4D; box-shadow: 0 0 0 3px rgba(15,92,77,0.14); }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .badge-new { background: #EBF5FB; color: #1B4F72; }
+    .badge-progress { background: #FEF5E7; color: #B9770E; }
+    .badge-done { background: #E8F8F5; color: #0F5C4D; }
+    .badge-urgent { background: #FDEDEC; color: #C0392B; }
+    .hidden { display: none !important; }
+    .nav-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-around; padding: 8px 0;
+      z-index: 50; box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #64748b; }
+    .nav-item.active { color: #0F5C4D; font-weight: 800; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
 
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <img src="/static/jazan_health_logo.jpg" alt="شعار تجمع جازان الصحي" class="h-12 w-auto rounded-lg object-contain" />
+      </div>
+      <div class="text-left">
+        <div class="text-primary font-extrabold text-sm sm:text-base leading-tight">تجمع جازان الصحي</div>
+        <div class="text-jhc text-xs font-bold">قسم الميكانيكا – الغازات الطبية (MGMS)</div>
+      </div>
+    </div>
+  </header>
+
+  <div id="portal-screen" class="max-w-xl mx-auto p-4 pb-16">
+    <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm mb-4 border border-slate-200">
+      <button onclick="switchPortalTab('quick')" id="ptab-quick" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold btn-jhc">
+        🧴 طلب أسطوانة (للأقسام)
+      </button>
+      <button onclick="switchPortalTab('track')" id="ptab-track" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600">
+        🔍 متابعة طلباتي
+      </button>
+      <button onclick="switchPortalTab('staff')" id="ptab-staff" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600">
+        🔐 دخول الفنيين والإدارة
+      </button>
+    </div>
+
+    <div id="panel-quick" class="card p-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h1 class="font-extrabold text-lg text-primary">طلب أسطوانات غازات طبية</h1>
+          <p class="text-xs text-slate-500">يصل الطلب مباشرة لفنيي ومشرفي الغازات الطبية بالمستشفى</p>
+        </div>
+        <span class="bg-emerald-50 text-jhc text-xs font-bold px-3 py-1 rounded-full">24/7</span>
+      </div>
+
+      <div id="qr-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 mb-4 text-xs text-jhc font-bold">
+        ✅ تم تعبئة بيانات الموقع تلقائياً من رمز QR
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">القسم الطالب *</label>
+            <select id="q-dept" class="input-field">
+              <option value="">-- اختر القسم --</option>
+              <option>العناية المركزة (ICU)</option>
+              <option>الطوارئ (ER)</option>
+              <option>العمليات (OR)</option>
+              <option>الأجنحة الداخلية</option>
+              <option>الحضانة وحديثي الولادة (NICU)</option>
+              <option>الغسيل الكلوي</option>
+              <option>العيادات الخارجية</option>
+              <option>المختبر وبنك الدم</option>
+              <option>الأشعة</option>
+              <option>قسم آخر</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الموقع / الغرفة / رقم السرير *</label>
+            <input type="text" id="q-loc" class="input-field" placeholder="مثال: غرفة 204 أو سرير 5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">نوع الغاز الطبي *</label>
+            <select id="q-gas" class="input-field">
+              <option value="أكسجين طبي (O₂)">أكسجين طبي (O₂)</option>
+              <option value="هواء طبي (Medical Air)">هواء طبي (Medical Air)</option>
+              <option value="ثاني أكسيد الكربون (CO₂)">ثاني أكسيد الكربون (CO₂)</option>
+              <option value="نيتروجين (N₂)">نيتروجين (N₂)</option>
+              <option value="أكسيد النيتروز (N₂O)">أكسيد النيتروز (N₂O)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">حجم الأسطوانة *</label>
+            <select id="q-size" class="input-field">
+              <option value="كبيرة (J / 50L)">كبيرة (J / 50L)</option>
+              <option value="متوسطة (E / 10L)">متوسطة (E / 10L)</option>
+              <option value="صغيرة / محمولة (D)">صغيرة / محمولة (D)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">الكمية *</label>
+            <input type="number" id="q-qty" class="input-field text-center font-bold" min="1" max="30" value="1" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">نوع الإجراء</label>
+            <select id="q-type" class="input-field">
+              <option value="تبديل أسطوانة">تبديل (فارغة بممتلئة)</option>
+              <option value="أسطوانة إضافية">إضافية جديدة</option>
+              <option value="سحب فارغة">سحب فارغة فقط</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الأولوية *</label>
+            <select id="q-priority" class="input-field">
+              <option value="عادي">عادي</option>
+              <option value="عاجل">عاجل</option>
+              <option value="طارئ">🚨 طارئ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الموظف / الممرض الطالب *</label>
+            <input type="text" id="q-name" class="input-field" placeholder="الاسم" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم الجوال أو التحويلة *</label>
+            <input type="tel" id="q-mobile" class="input-field" placeholder="05xxxxxxxx" dir="ltr" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">ملاحظات إضافية (اختياري)</label>
+          <input type="text" id="q-notes" class="input-field" placeholder="مثال: نحتاج منظم مع الأسطوانة..." />
+        </div>
+
+        <input type="hidden" id="q-floor" value="" />
+        <input type="hidden" id="q-barcode" value="" />
+
+        <button onclick="submitPublicRequest()" class="btn-jhc w-full py-3.5 rounded-xl font-extrabold text-base shadow-md mt-2">
+          🚀 إرسال طلب الأسطوانة الآن
+        </button>
+      </div>
+
+      <div id="order-success-box" class="hidden mt-5 bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center">
+        <div class="text-jhc font-extrabold text-lg">✅ تم استلام طلبك بنجاح</div>
+        <div class="text-sm text-slate-600 mt-1">رقم المتابعة: <strong id="created-code" class="text-primary text-base" dir="ltr"></strong></div>
+        <p class="text-xs text-slate-500 mt-2">تم إشعار فريق الغازات الطبية بقسم الميكانيكا</p>
+        <a id="whatsapp-share-btn" href="#" target="_blank" class="inline-block mt-3 bg-green-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+          📲 إرسال نسخة عبر واتساب لفني المناوبة
+        </a>
+      </div>
+    </div>
+
+    <div id="panel-track" class="card p-5 hidden">
+      <h2 class="font-extrabold text-lg text-primary mb-1">متابعة حالة الطلبات</h2>
+      <p class="text-xs text-slate-500 mb-4">أدخل رقم الجوال أو التحويلة المسجل في الطلب</p>
+      <div class="flex gap-2 mb-4">
+        <input type="tel" id="track-mobile" class="input-field" placeholder="05xxxxxxxx" dir="ltr" />
+        <button onclick="trackByMobile()" class="btn-primary px-5 rounded-xl font-bold text-sm shrink-0">بحث</button>
+      </div>
+      <div id="track-results" class="space-y-3"></div>
+    </div>
+
+    <div id="panel-staff" class="card p-5 hidden">
+      <div class="flex mb-4 bg-slate-100 rounded-xl p-1">
+        <button onclick="showAuthSub('login')" id="sub-login" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow text-primary">تسجيل الدخول</button>
+        <button onclick="showAuthSub('register')" id="sub-register" class="flex-1 py-2 rounded-lg text-sm font-medium text-slate-500">تسجيل فني / موظف</button>
+      </div>
+
+      <div id="login-box" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">رقم الجوال</label>
+          <input type="tel" id="login-mobile" class="input-field" placeholder="05xxxxxxxx" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+          <input type="password" id="login-password" class="input-field" placeholder="••••••••" />
+        </div>
+        <button onclick="doLogin()" class="btn-primary w-full py-3 rounded-xl font-bold text-base">دخول النظام</button>
+        <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-500 leading-relaxed">
+          <strong>حسابات تجريبية (كلمة المرور: 123456):</strong><br/>
+          مدير: <span dir="ltr">0500000001</span> | مهندس: <span dir="ltr">0500000002</span> | مشرف: <span dir="ltr">0500000003</span> | فني: <span dir="ltr">0500000004</span>
+        </div>
+      </div>
+
+      <div id="register-box" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-bold mb-1">الاسم الكامل</label>
+          <input type="text" id="reg-name" class="input-field" placeholder="الاسم الثلاثي" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رقم الجوال</label>
+          <input type="tel" id="reg-mobile" class="input-field" placeholder="05xxxxxxxx" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+          <input type="password" id="reg-password" class="input-field" placeholder="كلمة المرور" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">القسم</label>
+          <input type="text" id="reg-dept" class="input-field" value="قسم الميكانيكا - الغازات الطبية" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">الصفة الوظيفية</label>
+          <select id="reg-role" class="input-field">
+            <option value="technician">فني غازات طبية</option>
+            <option value="supervisor">مشرف فني</option>
+            <option value="engineer">مهندس ميكانيكا</option>
+            <option value="requester">موظف قسم</option>
+          </select>
+        </div>
+        <button onclick="doRegister()" class="btn-jhc w-full py-3 rounded-xl font-bold text-base">إنشاء حساب</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="staff-app" class="hidden max-w-4xl mx-auto p-4 pb-24">
+    <div class="card p-4 mb-4 bg-gradient-to-l from-jhc to-primary text-white flex justify-between items-center no-print">
+      <div>
+        <div class="text-xs opacity-85" id="staff-role-lbl">—</div>
+        <div class="font-extrabold text-lg" id="staff-name-lbl">—</div>
+        <div class="text-xs opacity-80" id="staff-dept-lbl">—</div>
+      </div>
+      <div class="flex flex-col gap-1.5 items-end">
+        <a href="/api/export/excel" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+          📊 تصدير Excel
+        </a>
+        <button onclick="doLogout()" class="text-xs underline opacity-90">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div id="staff-content"></div>
+    <nav class="nav-bottom no-print" id="staff-nav"></nav>
+  </div>
+
+  <div id="complete-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5">
+      <h3 class="font-extrabold text-lg text-primary mb-2">تأكيد تسليم وإغلاق الطلب</h3>
+      <p class="text-xs text-slate-500 mb-3">سيتم خصم الكمية تلقائياً من مخزون الأسطوانات الممتلئة</p>
+      <input type="hidden" id="modal-req-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">الرقم التسلسلي للأسطوانة (اختياري)</label>
+          <input type="text" id="modal-serial" class="input-field" placeholder="مثال: O2-88412" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">ملاحظات الفني</label>
+          <input type="text" id="modal-notes" class="input-field" placeholder="تم التركيب وفحص الضغط والتسريب" />
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="confirmComplete()" class="btn-jhc flex-1 py-2.5 rounded-xl font-bold text-sm">تأكيد التسليم</button>
+        <button onclick="closeCompleteModal()" class="bg-slate-100 text-slate-600 px-4 py-2.5 rounded-xl font-bold text-sm">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl text-sm font-bold shadow-xl z-50 hidden"></div>
+
+  <script>
+    let currentUser = null;
+    let lastRequestCount = -1;
+    let currentTab = 'requests';
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed top-20 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-sm font-bold shadow-xl z-50 ${isErr ? 'bg-red-600' : 'bg-slate-900'} text-white`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function switchPortalTab(tab) {
+      ['quick', 'track', 'staff'].forEach(id => {
+        document.getElementById('panel-' + id).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById('ptab-' + id);
+        btn.className = id === tab
+          ? 'py-2.5 rounded-xl text-xs sm:text-sm font-bold btn-jhc'
+          : 'py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600';
+      });
+    }
+
+    function showAuthSub(mode) {
+      document.getElementById('login-box').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('register-box').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('sub-login').className = mode === 'login' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow text-primary' : 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-500';
+      document.getElementById('sub-register').className = mode === 'register' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-white shadow text-primary' : 'flex-1 py-2 rounded-lg text-sm font-medium text-slate-500';
+    }
+
+    function roleName(r) {
+      return { admin: 'مدير النظام', engineer: 'مهندس ميكانيكا', supervisor: 'مشرف الغازات الطبية', technician: 'فني غازات طبية', requester: 'موظف' }[r] || r;
+    }
+
+    function statusBadge(s) {
+      if (s === 'جديد') return '<span class="badge badge-new">جديد</span>';
+      if (s === 'قيد التنفيذ') return '<span class="badge badge-progress">قيد التنفيذ</span>';
+      if (s === 'مكتمل') return '<span class="badge badge-done">مكتمل</span>';
+      return `<span class="badge badge-urgent">${s}</span>`;
+    }
+
+    function priorityBadge(p) {
+      if (p === 'طارئ') return '<span class="badge badge-urgent">🚨 طارئ</span>';
+      if (p === 'عاجل') return '<span class="badge badge-progress">عاجل</span>';
+      return '<span class="badge badge-new">عادي</span>';
+    }
+
+    async function submitPublicRequest() {
+      const payload = {
+        department: document.getElementById('q-dept').value,
+        location: document.getElementById('q-loc').value.trim(),
+        gas_name: document.getElementById('q-gas').value,
+        cylinder_size: document.getElementById('q-size').value,
+        quantity: parseInt(document.getElementById('q-qty').value) || 1,
+        request_type: document.getElementById('q-type').value,
+        priority: document.getElementById('q-priority').value,
+        requester_name: document.getElementById('q-name').value.trim(),
+        requester_mobile: document.getElementById('q-mobile').value.trim(),
+        notes: document.getElementById('q-notes').value.trim(),
+        floor: document.getElementById('q-floor').value,
+        barcode: document.getElementById('q-barcode').value,
+      };
+
+      const res = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || 'حدث خطأ', true);
+
+      localStorage.setItem('jhc_last_mobile', payload.requester_mobile);
+      localStorage.setItem('jhc_last_name', payload.requester_name);
+
+      document.getElementById('created-code').textContent = data.request_code;
+      const waText = encodeURIComponent(
+        `طلب غازات طبية (${data.request_code})\n` +
+        `المستشفى: تجمع جازان الصحي\n` +
+        `القسم: ${payload.department} - ${payload.location}\n` +
+        `الغاز: ${payload.gas_name} (${payload.cylinder_size})\n` +
+        `الكمية: ${payload.quantity} | الأولوية: ${payload.priority}\n` +
+        `الطالب: ${payload.requester_name} (${payload.requester_mobile})`
+      );
+      document.getElementById('whatsapp-share-btn').href = `https://wa.me/?text=${waText}`;
+      document.getElementById('order-success-box').classList.remove('hidden');
+      showToast('تم إرسال الطلب بنجاح ✓');
+    }
+
+    async function trackByMobile() {
+      const mobile = document.getElementById('track-mobile').value.trim();
+      if (!mobile) return showToast('أدخل رقم الجوال', true);
+      const res = await fetch(`/api/requests?mobile=${encodeURIComponent(mobile)}`);
+      const data = await res.json();
+      const box = document.getElementById('track-results');
+      if (!data.requests.length) {
+        box.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">لا توجد طلبات مسجلة بهذا الرقم</div>';
+        return;
+      }
+      box.innerHTML = data.requests.map(r => `
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-extrabold text-primary text-sm" dir="ltr">${r.request_code}</span>
+            <div>${statusBadge(r.status)} ${priorityBadge(r.priority)}</div>
+          </div>
+          <div class="font-bold text-sm">${r.gas_name} – ${r.quantity} (${r.cylinder_size})</div>
+          <div class="text-xs text-slate-600 mt-0.5">${r.department} | ${r.location}</div>
+          <div class="text-xs text-slate-400 mt-1">وقت الطلب: ${r.created_at}</div>
+          ${r.assigned_to ? `<div class="text-xs text-jhc font-bold mt-1">الفني المستلم: ${r.assigned_to}</div>` : ''}
+          ${r.completed_at ? `<div class="text-xs text-emerald-700 mt-0.5">تم التسليم: ${r.completed_at}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function doLogin() {
+      const mobile = document.getElementById('login-mobile').value.trim();
+      const password = document.getElementById('login-password').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile, password })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error, true);
+      currentUser = data.user;
+      enterStaffApp();
+    }
+
+    async function doRegister() {
+      const payload = {
+        name: document.getElementById('reg-name').value.trim(),
+        mobile: document.getElementById('reg-mobile').value.trim(),
+        password: document.getElementById('reg-password').value,
+        department: document.getElementById('reg-dept').value.trim(),
+        role: document.getElementById('reg-role').value
+      };
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error, true);
+      showToast(data.message);
+      showAuthSub('login');
+    }
+
+    async function doLogout() {
+      await fetch('/api/logout', { method: 'POST' });
+      currentUser = null;
+      document.getElementById('staff-app').classList.add('hidden');
+      document.getElementById('portal-screen').classList.remove('hidden');
+    }
+
+    function enterStaffApp() {
+      document.getElementById('portal-screen').classList.add('hidden');
+      document.getElementById('staff-app').classList.remove('hidden');
+      document.getElementById('staff-name-lbl').textContent = currentUser.name;
+      document.getElementById('staff-role-lbl').textContent = roleName(currentUser.role);
+      document.getElementById('staff-dept-lbl').textContent = currentUser.department;
+
+      const navItems = [
+        { id: 'requests', icon: '📥', label: 'الطلبات الواردة' },
+        { id: 'inventory', icon: '🧴', label: 'مخزون الأسطوانات' },
+        { id: 'qrgen', icon: '📱', label: 'باركود الأقسام' },
+      ];
+      if (['admin', 'engineer', 'supervisor'].includes(currentUser.role)) {
+        navItems.push({ id: 'users', icon: '👥', label: 'الفنيين والمستخدمين' });
+      }
+      document.getElementById('staff-nav').innerHTML = navItems.map(n => `
+        <button onclick="switchStaffTab('${n.id}')" id="snav-${n.id}" class="nav-item">
+          <span class="text-xl">${n.icon}</span>
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      switchStaffTab('requests');
+    }
+
+    function switchStaffTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const activeBtn = document.getElementById('snav-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tab === 'requests') loadStaffRequests();
+      else if (tab === 'inventory') loadInventory();
+      else if (tab === 'qrgen') renderQrGenerator();
+      else if (tab === 'users') loadUsers();
+    }
+
+    async function loadStaffRequests(filterStatus = '') {
+      const res = await fetch(`/api/requests?status=${encodeURIComponent(filterStatus)}`);
+      const data = await res.json();
+      const list = data.requests || [];
+
+      const newCount = list.filter(x => x.status === 'جديد').length;
+      if (lastRequestCount !== -1 && newCount > lastRequestCount) {
+        showToast('🔔 وصل طلب غازات طبية جديد!');
+      }
+      lastRequestCount = newCount;
+
+      const progCount = list.filter(x => x.status === 'قيد التنفيذ').length;
+      const doneCount = list.filter(x => x.status === 'مكتمل').length;
+
+      const el = document.getElementById('staff-content');
+      el.innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5 mb-4">
+          <div class="card p-3 text-center">
+            <div class="text-2xl font-extrabold text-primary">${newCount}</div>
+            <div class="text-xs text-slate-500">جديد</div>
+          </div>
+          <div class="card p-3 text-center">
+            <div class="text-2xl font-extrabold text-warning">${progCount}</div>
+            <div class="text-xs text-slate-500">قيد التنفيذ</div>
+          </div>
+          <div class="card p-3 text-center">
+            <div class="text-2xl font-extrabold text-jhc">${doneCount}</div>
+            <div class="text-xs text-slate-500">مكتمل</div>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
+          <button onclick="loadStaffRequests('')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white border">الكل</button>
+          <button onclick="loadStaffRequests('جديد')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-primary">جديد</button>
+          <button onclick="loadStaffRequests('قيد التنفيذ')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700">قيد التنفيذ</button>
+          <button onclick="loadStaffRequests('مكتمل')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-jhc">مكتمل</button>
+        </div>
+
+        <div class="space-y-3">
+          ${list.length === 0 ? '<div class="card p-8 text-center text-slate-400">لا توجد طلبات في هذا التصنيف</div>' :
+            list.map(r => `
+              <div class="card p-4 ${r.priority === 'طارئ' && r.status !== 'مكتمل' ? 'border-r-4 border-r-red-600' : ''}">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <span class="text-xs font-extrabold text-primary" dir="ltr">${r.request_code}</span>
+                    <h3 class="font-extrabold text-base mt-0.5">${r.gas_name} × ${r.quantity}</h3>
+                    <div class="text-xs text-slate-500">${r.cylinder_size} | ${r.request_type}</div>
+                  </div>
+                  <div class="text-left shrink-0">${statusBadge(r.status)} ${priorityBadge(r.priority)}</div>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-2.5 mt-3 text-xs space-y-1">
+                  <div><strong>الموقع:</strong> ${r.department} — ${r.location}</div>
+                  <div><strong>الطالب:</strong> ${r.requester_name} (<a href="tel:${r.requester_mobile}" class="text-primary underline" dir="ltr">${r.requester_mobile}</a>)</div>
+                  <div><strong>وقت الطلب:</strong> ${r.created_at}</div>
+                  ${r.notes ? `<div><strong>ملاحظات:</strong> ${r.notes}</div>` : ''}
+                  ${r.assigned_to ? `<div class="text-jhc font-bold"><strong>الفني المنفذ:</strong> ${r.assigned_to}</div>` : ''}
+                  ${r.cylinder_serial ? `<div><strong>رقم الأسطوانة:</strong> <span dir="ltr">${r.cylinder_serial}</span></div>` : ''}
+                </div>
+
+                <div class="flex flex-wrap gap-2 mt-3">
+                  ${r.status === 'جديد' ? `
+                    <button onclick="changeStatus(${r.id}, 'accept')" class="btn-primary text-xs font-bold px-4 py-2 rounded-lg">✋ استلام وبدء التنفيذ</button>
+                  ` : ''}
+                  ${r.status === 'قيد التنفيذ' ? `
+                    <button onclick="openCompleteModal(${r.id})" class="btn-jhc text-xs font-bold px-4 py-2 rounded-lg">✅ تأكيد التسليم والإغلاق</button>
+                  ` : ''}
+                  ${r.status !== 'مكتمل' && r.status !== 'ملغى' ? `
+                    <button onclick="changeStatus(${r.id}, 'cancel')" class="bg-red-50 text-red-600 text-xs font-bold px-3 py-2 rounded-lg">إلغاء</button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+      `;
+    }
+
+    async function changeStatus(id, action) {
+      const res = await fetch(`/api/requests/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error, true);
+      showToast('تم تحديث حالة الطلب');
+      loadStaffRequests();
+    }
+
+    function openCompleteModal(id) {
+      document.getElementById('modal-req-id').value = id;
+      document.getElementById('modal-serial').value = '';
+      document.getElementById('modal-notes').value = '';
+      document.getElementById('complete-modal').classList.remove('hidden');
+    }
+    function closeCompleteModal() {
+      document.getElementById('complete-modal').classList.add('hidden');
+    }
+    async function confirmComplete() {
+      const id = document.getElementById('modal-req-id').value;
+      const cylinder_serial = document.getElementById('modal-serial').value;
+      const tech_notes = document.getElementById('modal-notes').value;
+      const res = await fetch(`/api/requests/${id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'complete', cylinder_serial, tech_notes })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error, true);
+      closeCompleteModal();
+      showToast('تم إغلاق الطلب وتحديث المخزون ✓');
+      loadStaffRequests();
+    }
+
+    async function loadInventory() {
+      const res = await fetch('/api/inventory');
+      const data = await res.json();
+      const items = data.inventory || [];
+      const logs = data.logs || [];
+
+      document.getElementById('staff-content').innerHTML = `
+        <h2 class="font-extrabold text-lg text-primary mb-3">مخزون أسطوانات الغازات الطبية</h2>
+        <div class="space-y-3 mb-6">
+          ${items.map(i => {
+            const low = i.full_count <= i.min_threshold;
+            return `
+              <div class="card p-4 ${low ? 'border-r-4 border-r-red-500' : ''}">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="font-extrabold text-base">${i.gas_name}</div>
+                    <div class="text-xs text-slate-500">${i.cylinder_size}</div>
+                  </div>
+                  ${low ? '<span class="badge badge-urgent">⚠️ مخزون منخفض</span>' : '<span class="badge badge-done">متوفر</span>'}
+                </div>
+                <div class="grid grid-cols-2 gap-3 my-3 text-center">
+                  <div class="bg-emerald-50 rounded-xl p-2.5">
+                    <div class="text-xl font-extrabold text-jhc">${i.full_count}</div>
+                    <div class="text-xs text-slate-600">أسطوانة ممتلئة</div>
+                  </div>
+                  <div class="bg-amber-50 rounded-xl p-2.5">
+                    <div class="text-xl font-extrabold text-amber-700">${i.empty_count}</div>
+                    <div class="text-xs text-slate-600">أسطوانة فارغة</div>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="adjustInv(${i.id}, 'refill_from_supplier')" class="btn-jhc flex-1 py-2 rounded-lg text-xs font-bold">+ توريد ممتلئة</button>
+                  <button onclick="adjustInv(${i.id}, 'return_empty_to_supplier')" class="bg-slate-100 text-slate-700 flex-1 py-2 rounded-lg text-xs font-bold">- تسليم فارغة للمورد</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <h3 class="font-extrabold text-base text-primary mb-2">آخر حركات المخزون</h3>
+        <div class="card p-4 space-y-2 text-xs">
+          ${logs.length === 0 ? '<div class="text-slate-400 text-center py-3">لا توجد حركات مسجلة بعد</div>' :
+            logs.map(l => `
+              <div class="flex justify-between border-b border-slate-100 pb-2 last:border-0">
+                <div>
+                  <strong>${l.action_type}</strong>: ${l.gas_name} (${l.cylinder_size}) × ${l.quantity}
+                  <div class="text-slate-400">${l.note || ''} — بواسطة ${l.by_user}</div>
+                </div>
+                <div class="text-slate-400 shrink-0">${l.created_at}</div>
+              </div>
+            `).join('')
+          }
+        </div>
+      `;
+    }
+
+    async function adjustInv(id, op) {
+      const qtyStr = prompt('أدخل عدد الأسطوانات:', '1');
+      if (!qtyStr) return;
+      const quantity = parseInt(qtyStr);
+      if (!quantity || quantity < 1) return showToast('أدخل رقماً صحيحاً', true);
+      const res = await fetch('/api/inventory/adjust', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, op, quantity })
+      });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error, true);
+      showToast('تم تحديث المخزون ✓');
+      loadInventory();
+    }
+
+    function renderQrGenerator() {
+      document.getElementById('staff-content').innerHTML = `
+        <div class="card p-5">
+          <h2 class="font-extrabold text-lg text-primary mb-1">مولّد ملصقات QR للأقسام والغرف</h2>
+          <p class="text-xs text-slate-500 mb-4">اطبع الملصق وثبّته على نقطة الغاز أو باب الغرفة ليتمكن الممرض من طلب الأسطوانة بمسحة واحدة</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 no-print">
+            <div>
+              <label class="block text-xs font-bold mb-1">القسم</label>
+              <input type="text" id="qr-dept-in" class="input-field" value="العناية المركزة (ICU)" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الموقع / الغرفة</label>
+              <input type="text" id="qr-loc-in" class="input-field" value="غرفة 201" />
+            </div>
+          </div>
+          <button onclick="buildQrCard()" class="btn-jhc w-full py-2.5 rounded-xl font-bold text-sm mb-5 no-print">توليد ملصق الطباعة</button>
+
+          <div id="qr-print-area" class="border-2 border-dashed border-jhc rounded-2xl p-6 text-center max-w-sm mx-auto bg-white">
+            <img src="/static/jazan_health_logo.jpg" alt="شعار تجمع جازان الصحي" class="h-12 w-auto rounded-lg mx-auto mb-1 object-contain" />
+            <div class="text-primary font-extrabold text-sm">تجمع جازان الصحي</div>
+            <div class="text-xs text-slate-500 mb-3">قسم الميكانيكا – الغازات الطبية</div>
+            <img id="qr-img" src="" alt="QR Code" class="w-44 h-44 mx-auto border p-2 rounded-xl" />
+            <div id="qr-label-dept" class="font-extrabold text-base text-jhc mt-3"></div>
+            <div id="qr-label-loc" class="font-bold text-sm text-slate-700"></div>
+            <div class="text-xs text-slate-500 mt-2">امسح الرمز بكاميرا الجوال لطلب أسطوانة غاز طبي</div>
+          </div>
+
+          <button onclick="window.print()" class="btn-primary w-full py-3 rounded-xl font-bold text-sm mt-4 no-print">🖨️ طباعة الملصق</button>
+        </div>
+      `;
+      buildQrCard();
+    }
+
+    function buildQrCard() {
+      const dept = document.getElementById('qr-dept-in').value.trim();
+      const loc = document.getElementById('qr-loc-in').value.trim();
+      const url = `${window.location.origin}/order?dept=${encodeURIComponent(dept)}&loc=${encodeURIComponent(loc)}`;
+      document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      document.getElementById('qr-label-dept').textContent = dept;
+      document.getElementById('qr-label-loc').textContent = loc;
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/users');
+      const data = await res.json();
+      const users = data.users || [];
+      document.getElementById('staff-content').innerHTML = `
+        <h2 class="font-extrabold text-lg text-primary mb-3">إدارة حسابات الفنيين والمستخدمين</h2>
+        <div class="card p-4 space-y-3">
+          ${users.map(u => `
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 last:border-0">
+              <div>
+                <div class="font-bold text-sm">${u.name}</div>
+                <div class="text-xs text-slate-500">${roleName(u.role)} | ${u.department}</div>
+                <div class="text-xs text-slate-400" dir="ltr">${u.mobile}</div>
+              </div>
+              <button onclick="toggleUser(${u.id})" class="${u.active ? 'bg-emerald-50 text-jhc' : 'btn-jhc'} text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                ${u.active ? '✅ مفعل (تعطيل)' : 'تفعيل الحساب'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function toggleUser(uid) {
+      await fetch(`/api/users/${uid}/toggle`, { method: 'POST' });
+      showToast('تم تحديث حالة الحساب');
+      loadUsers();
+    }
+
+    (async function init() {
+      const savedMobile = localStorage.getItem('jhc_last_mobile');
+      const savedName = localStorage.getItem('jhc_last_name');
+      if (savedMobile) {
+        document.getElementById('q-mobile').value = savedMobile;
+        document.getElementById('track-mobile').value = savedMobile;
+      }
+      if (savedName) document.getElementById('q-name').value = savedName;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('dept') || params.get('loc')) {
+        if (params.get('dept')) document.getElementById('q-dept').value = params.get('dept');
+        if (params.get('loc')) document.getElementById('q-loc').value = params.get('loc');
+        if (params.get('floor')) document.getElementById('q-floor').value = params.get('floor');
+        if (params.get('code')) document.getElementById('q-barcode').value = params.get('code');
+        document.getElementById('qr-banner').classList.remove('hidden');
+      }
+
+      const meRes = await fetch('/api/me');
+      const meData = await meRes.json();
+      if (meData.ok && meData.user) {
+        currentUser = meData.user;
+        enterStaffApp();
+      }
+
+      setInterval(() => {
+        if (currentUser && currentTab === 'requests') {
+          loadStaffRequests();
+        }
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>
