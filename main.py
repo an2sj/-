@@ -269,7 +269,7 @@ def get_current_user(request: Request):
 @app.get("/order", response_class=HTMLResponse)
 @app.get("/report", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request, "index.html")
 
 
 @app.get("/static/jazan_health_logo.jpg")
