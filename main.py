@@ -364,7 +364,10 @@ async def create_request(request: Request):
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     code = f"JHC-{datetime.now().strftime('%m%d%H%M%S')}"
-    qty = max(1, int(data.get("quantity") or 1))
+    try:
+        qty = max(1, int(data.get("quantity") or 1))
+    except (ValueError, TypeError):
+        qty = 1
 
     db = get_db()
     db.execute(
@@ -626,7 +629,18 @@ async def update_user_role(uid: int, request: Request):
     active = 1 if data.get("active") else 0
     if role not in ("admin", "engineer", "supervisor", "technician", "nurse"):
         return JSONResponse({"ok": False, "error": "دور غير صالح"})
+    if uid == user["id"] and (role != user["role"] or active != 1):
+        return JSONResponse({"ok": False, "error": "لا يمكنك تغيير رتبتك أو تعطيل حسابك بنفسك"})
+
     db = get_db()
+    target = db.execute("SELECT role, active FROM users WHERE id = ?", (uid,)).fetchone()
+    if target and target["role"] == "admin" and target["active"] == 1 and (role != "admin" or active != 1):
+        cnt_row = db.execute("SELECT COUNT(*) AS c FROM users WHERE role = 'admin' AND active = 1").fetchone()
+        admin_cnt = cnt_row["c"] if USE_PG else cnt_row[0]
+        if admin_cnt <= 1:
+            db.close()
+            return JSONResponse({"ok": False, "error": "يجب بقاء مدير نظام نشط واحد على الأقل"})
+
     db.execute("UPDATE users SET role = ?, active = ? WHERE id = ?", (role, active, uid))
     db.commit()
     db.close()
@@ -638,7 +652,21 @@ async def toggle_user(uid: int, request: Request):
     user = get_current_user(request)
     if not user or user["role"] not in ("admin", "engineer", "supervisor"):
         return JSONResponse({"ok": False, "error": "غير مصرح"}, status_code=403)
+    if uid == user["id"]:
+        return JSONResponse({"ok": False, "error": "لا يمكنك تعطيل حسابك بنفسك"})
+
     db = get_db()
+    target = db.execute("SELECT role, active FROM users WHERE id = ?", (uid,)).fetchone()
+    if not target:
+        db.close()
+        return JSONResponse({"ok": False, "error": "المستخدم غير موجود"}, status_code=404)
+    if target["role"] == "admin" and target["active"] == 1:
+        cnt_row = db.execute("SELECT COUNT(*) AS c FROM users WHERE role = 'admin' AND active = 1").fetchone()
+        admin_cnt = cnt_row["c"] if USE_PG else cnt_row[0]
+        if admin_cnt <= 1:
+            db.close()
+            return JSONResponse({"ok": False, "error": "يجب بقاء مدير نظام نشط واحد على الأقل"})
+
     db.execute("UPDATE users SET active = CASE WHEN active = 1 THEN 0 ELSE 1 END WHERE id = ?", (uid,))
     db.commit()
     db.close()
