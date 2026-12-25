@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>نظام إدارة الغازات الطبية | تجمع جازان الصحي</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -38,9 +39,14 @@
           <div class="text-xs text-slate-500 dark:text-slate-400 truncate">قسم الميكانيكا - الغازات الطبية (MGMS)</div>
         </div>
       </div>
-      <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 shrink-0">
-        ليلي
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="backToLoginBtn" onclick="exitReportMode()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          دخول الكادر
+        </button>
+        <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
+          ليلي
+        </button>
+      </div>
     </div>
   </header>
 
@@ -56,14 +62,19 @@
         </div>
         <div class="flex flex-wrap gap-2 justify-end shrink-0">
           <button id="staffNewReqBtn" onclick="openStaffRequestModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 text-white text-xs font-bold">+ طلب جديد</button>
+          <button id="qrModalBtn" onclick="openQrModal()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold">باركود الأقسام</button>
           <a id="exportBtn" href="/api/export/excel" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-center">تصدير Excel</a>
           <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-black/25 hover:bg-black/40 text-xs font-semibold">تسجيل الخروج</button>
         </div>
       </div>
     </section>
 
-    <!-- Nurse / Requester View (Only Create + Track) -->
-    <section id="nurseSection" class="space-y-4">
+    <!-- Nurse / Department QR Report View (Only shown on ?report=1 or #report) -->
+    <section id="nurseSection" class="hidden space-y-4">
+      <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
+        بوابة تقديم بلاغات الغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول.
+      </div>
+
       <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <button id="tabCreate" onclick="switchNurseTab('create')" class="py-2.5 rounded-xl text-sm font-bold bg-jhc text-white">تقديم طلب</button>
         <button id="tabTrack" onclick="switchNurseTab('track')" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300">متابعة الطلب</button>
@@ -108,7 +119,7 @@
       </div>
     </section>
 
-    <!-- Staff Login View (No Demo Buttons) -->
+    <!-- Staff Login View (Default main page) -->
     <section id="loginSection" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="font-bold text-base">دخول الكادر (مدير / مهندس / مشرف / فني)</h2>
@@ -132,7 +143,6 @@
 
     <!-- Staff Workspace -->
     <section id="staffSection" class="hidden space-y-4">
-      <!-- Stats -->
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-800">
           <div id="cntNew" class="text-2xl font-extrabold text-amber-600">0</div>
@@ -227,6 +237,26 @@
     </div>
   </div>
 
+  <!-- QR Code Modal for Departments -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">باركود بلاغات الأقسام</h3>
+        <button onclick="closeQrModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو أرسل الرابط للممرضين لفتح نموذج البلاغات مباشرة.</p>
+      <div class="flex justify-center">
+        <div id="qrCanvas" class="p-3 bg-white rounded-2xl border border-slate-200"></div>
+      </div>
+      <input id="qrUrlInput" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-center" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="copyQrUrl()" class="py-2.5 rounded-xl bg-primary text-white text-xs font-bold">نسخ الرابط</button>
+        <a id="qrOpenLink" target="_blank" class="py-2.5 rounded-xl bg-jhc text-white text-xs font-bold flex items-center justify-center">فتح النموذج</a>
+      </div>
+      <div id="qrCopyMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
+    </div>
+  </div>
+
   <!-- Bottom Nav (Only shown for logged-in staff) -->
   <nav id="staffNav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
     <div class="max-w-3xl mx-auto grid grid-cols-3 text-center">
@@ -248,6 +278,20 @@
       technician: 'فني غازات طبية',
       nurse: 'ممرض / طالب خدمة'
     };
+
+    function isReportMode() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('report') === '1' || window.location.pathname.endsWith('/report') || window.location.hash === '#report';
+    }
+
+    function getReportUrl() {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?report=1`;
+    }
+
+    function exitReportMode() {
+      window.location.href = window.location.pathname;
+    }
 
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
@@ -285,6 +329,33 @@
       document.getElementById('staffReqModal').classList.add('hidden');
     }
 
+    function openQrModal() {
+      const url = getReportUrl();
+      document.getElementById('qrUrlInput').value = url;
+      document.getElementById('qrOpenLink').href = url;
+      document.getElementById('qrCopyMsg').textContent = '';
+      const box = document.getElementById('qrCanvas');
+      box.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(box, { text: url, width: 180, height: 180 });
+      }
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrModal').classList.add('hidden');
+    }
+
+    async function copyQrUrl() {
+      const url = document.getElementById('qrUrlInput').value;
+      try {
+        await navigator.clipboard.writeText(url);
+        document.getElementById('qrCopyMsg').textContent = 'تم نسخ رابط الأقسام';
+      } catch {
+        document.getElementById('qrCopyMsg').textContent = 'انسخ الرابط يدوياً من الخانة';
+      }
+    }
+
     async function checkAuth() {
       const res = await fetch('/api/me');
       const data = await res.json();
@@ -293,9 +364,13 @@
     }
 
     function renderLayout() {
+      const reportMode = isReportMode();
       const isStaff = currentUser && currentUser.role !== 'nurse';
-      document.getElementById('nurseSection').classList.toggle('hidden', !!isStaff);
-      document.getElementById('loginSection').classList.toggle('hidden', !!currentUser);
+      const showNursePortal = !isStaff && (reportMode || (currentUser && currentUser.role === 'nurse'));
+
+      document.getElementById('backToLoginBtn').classList.toggle('hidden', !reportMode || !!currentUser);
+      document.getElementById('nurseSection').classList.toggle('hidden', !showNursePortal);
+      document.getElementById('loginSection').classList.toggle('hidden', !!currentUser || reportMode);
       document.getElementById('userBanner').classList.toggle('hidden', !currentUser);
       document.getElementById('staffSection').classList.toggle('hidden', !isStaff);
       document.getElementById('staffNav').classList.toggle('hidden', !isStaff);
@@ -358,6 +433,7 @@
       await fetch('/api/logout', { method: 'POST' });
       currentUser = null;
       closeStaffRequestModal();
+      closeQrModal();
       renderLayout();
     }
 
@@ -607,6 +683,7 @@
       loadUsers();
     }
 
+    window.addEventListener('hashchange', renderLayout);
     checkAuth();
   </script>
 </body>
