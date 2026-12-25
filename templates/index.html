@@ -69,10 +69,10 @@
       </div>
     </section>
 
-    <!-- Nurse / Department QR Report View (Only shown on ?report=1 or #report) -->
+    <!-- Nurse / Department QR Report View (Only shown on ?report=1 or /report or #report) -->
     <section id="nurseSection" class="hidden space-y-4">
       <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
-        بوابة تقديم بلاغات الغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول.
+        بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول.
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -237,21 +237,21 @@
     </div>
   </div>
 
-  <!-- QR Code Modal for Departments -->
+  <!-- QR Code Modal for Departments (Oxygen & Medical Gas Requests) -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-center">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">باركود بلاغات الأقسام</h3>
+        <h3 class="font-bold text-base">باركود طلبات الأكسجين والأقسام</h3>
         <button onclick="closeQrModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو أرسل الرابط للممرضين لفتح نموذج البلاغات مباشرة.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة طلبات الأكسجين مباشرة.</p>
       <div class="flex justify-center">
-        <div id="qrCanvas" class="p-3 bg-white rounded-2xl border border-slate-200"></div>
+        <div id="qrCanvas" class="min-h-[204px] min-w-[204px] flex items-center justify-center p-3 bg-white rounded-2xl border border-slate-200"></div>
       </div>
       <input id="qrUrlInput" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-center" />
       <div class="grid grid-cols-2 gap-2">
         <button onclick="copyQrUrl()" class="py-2.5 rounded-xl bg-primary text-white text-xs font-bold">نسخ الرابط</button>
-        <a id="qrOpenLink" target="_blank" class="py-2.5 rounded-xl bg-jhc text-white text-xs font-bold flex items-center justify-center">فتح النموذج</a>
+        <a id="qrOpenLink" href="/report" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-jhc text-white text-xs font-bold flex items-center justify-center">فتح النموذج</a>
       </div>
       <div id="qrCopyMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
     </div>
@@ -285,12 +285,11 @@
     }
 
     function getReportUrl() {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}?report=1`;
+      return `${window.location.origin}/report`;
     }
 
     function exitReportMode() {
-      window.location.href = window.location.pathname;
+      window.location.href = '/';
     }
 
     function applyTheme(dark) {
@@ -329,16 +328,36 @@
       document.getElementById('staffReqModal').classList.add('hidden');
     }
 
+    function renderQrIntoBox(box, url) {
+      box.innerHTML = '';
+      try {
+        if (window.QRCode) {
+          new QRCode(box, { text: url, width: 180, height: 180 });
+          return;
+        }
+      } catch (e) {}
+      const img = document.createElement('img');
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+      img.alt = 'QR Code';
+      img.className = 'w-[180px] h-[180px]';
+      box.appendChild(img);
+    }
+
     function openQrModal() {
       const url = getReportUrl();
       document.getElementById('qrUrlInput').value = url;
-      document.getElementById('qrOpenLink').href = url;
+      const openLink = document.getElementById('qrOpenLink');
+      openLink.href = url;
+      openLink.onclick = (e) => {
+        // ضمان فتح النموذج حتى لو منع المتصفح التبويب الجديد
+        if (window.navigator.standalone) {
+          e.preventDefault();
+          window.location.href = url;
+        }
+      };
       document.getElementById('qrCopyMsg').textContent = '';
       const box = document.getElementById('qrCanvas');
-      box.innerHTML = '';
-      if (window.QRCode) {
-        new QRCode(box, { text: url, width: 180, height: 180 });
-      }
+      renderQrIntoBox(box, url);
       document.getElementById('qrModal').classList.remove('hidden');
     }
 
@@ -625,28 +644,34 @@
       const data = await res.json();
       const box = document.getElementById('usersList');
       const canEditRole = ['admin', 'engineer'].includes(currentUser.role);
-      box.innerHTML = (data.users || []).map(u => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm">${u.name}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">${u.mobile} | ${u.department}</div>
+      box.innerHTML = (data.users || []).map(u => {
+        const isSelf = u.id === currentUser.id;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm flex items-center gap-2">
+                <span>${u.name}</span>
+                ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">حسابك الحالي</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${u.mobile} | ${u.department}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              ${canEditRole ? `
+                <select ${isSelf ? 'disabled' : ''} onchange="saveUserRole(${u.id}, this.value, ${u.active})" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
+                  <option value="admin" ${u.role==='admin'?'selected':''}>مدير</option>
+                  <option value="engineer" ${u.role==='engineer'?'selected':''}>مهندس</option>
+                  <option value="supervisor" ${u.role==='supervisor'?'selected':''}>مشرف</option>
+                  <option value="technician" ${u.role==='technician'?'selected':''}>فني</option>
+                  <option value="nurse" ${u.role==='nurse'?'selected':''}>ممرض</option>
+                </select>
+              ` : `<span class="text-xs font-semibold">${ROLE_LABELS[u.role] || u.role}</span>`}
+              <button ${isSelf ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
+                ${u.active ? 'مفعل' : 'معطل'}
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2">
-            ${canEditRole ? `
-              <select onchange="saveUserRole(${u.id}, this.value, ${u.active})" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs">
-                <option value="admin" ${u.role==='admin'?'selected':''}>مدير</option>
-                <option value="engineer" ${u.role==='engineer'?'selected':''}>مهندس</option>
-                <option value="supervisor" ${u.role==='supervisor'?'selected':''}>مشرف</option>
-                <option value="technician" ${u.role==='technician'?'selected':''}>فني</option>
-                <option value="nurse" ${u.role==='nurse'?'selected':''}>ممرض</option>
-              </select>
-            ` : `<span class="text-xs font-semibold">${ROLE_LABELS[u.role] || u.role}</span>`}
-            <button onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
-              ${u.active ? 'مفعل' : 'معطل'}
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function addUser() {
@@ -670,16 +695,20 @@
     }
 
     async function saveUserRole(uid, role, active) {
-      await fetch(`/api/users/${uid}/update`, {
+      const res = await fetch(`/api/users/${uid}/update`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role, active: !!active })
       });
+      const data = await res.json();
+      if (!data.ok) alert(data.error || 'تعذر تحديث الدور');
       loadUsers();
     }
 
     async function toggleUser(uid) {
-      await fetch(`/api/users/${uid}/toggle`, { method: 'POST' });
+      const res = await fetch(`/api/users/${uid}/toggle`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) alert(data.error || 'تعذر تغيير الحالة');
       loadUsers();
     }
 
