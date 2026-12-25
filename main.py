@@ -24,6 +24,12 @@ def get_db():
     return conn
 
 
+def ensure_column(cur, table: str, col: str, ddl: str):
+    cols = [r[1] for r in cur.execute(f"PRAGMA table_info({table})").fetchall()]
+    if col not in cols:
+        cur.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+
+
 def init_db():
     conn = get_db()
     cur = conn.cursor()
@@ -35,7 +41,7 @@ def init_db():
             password TEXT NOT NULL,
             department TEXT NOT NULL,
             role TEXT NOT NULL,
-            active INTEGER DEFAULT 1
+            active INTEGER DEFAULT 0
         )
     """)
     cur.execute("""
@@ -78,12 +84,15 @@ def init_db():
             barcode TEXT,
             status TEXT DEFAULT 'جديد',
             assigned_to TEXT,
+            assigned_tech_id INTEGER,
             cylinder_serial TEXT,
             tech_notes TEXT,
             created_at TEXT,
             completed_at TEXT
         )
     """)
+
+    ensure_column(cur, "requests", "assigned_tech_id", "INTEGER")
 
     seed_users = [
         ("مدير النظام", "0500000001", "123456", "إدارة التشغيل والصيانة", "admin", 1),
@@ -92,7 +101,10 @@ def init_db():
         ("فني غازات طبية", "0500000004", "123456", "قسم الميكانيكا - الغازات الطبية", "technician", 1),
     ]
     for u in seed_users:
-        cur.execute("INSERT OR IGNORE INTO users (name, mobile, password, department, role, active) VALUES (?, ?, ?, ?, ?, ?)", u)
+        cur.execute(
+            "INSERT OR IGNORE INTO users (name, mobile, password, department, role, active) VALUES (?, ?, ?, ?, ?, ?)",
+            u,
+        )
 
     if cur.execute("SELECT COUNT(*) FROM inventory").fetchone()[0] == 0:
         seed_inv = [
@@ -122,7 +134,10 @@ def get_current_user(request: Request):
         return None
     uid = SESSIONS[token]
     conn = get_db()
-    row = conn.execute("SELECT id, name, mobile, department, role, active FROM users WHERE id = ?", (uid,)).fetchone()
+    row = conn.execute(
+        "SELECT id, name, mobile, department, role, active FROM users WHERE id = ?",
+        (uid,),
+    ).fetchone()
     conn.close()
     if not row or not row["active"]:
         return None
@@ -151,12 +166,15 @@ async def api_me(request: Request):
 
 
 @app.post("/api/login")
-async def api_login(request: Request, response: Response):
+async def api_login(request: Request):
     data = await request.json()
     mobile = (data.get("mobile") or "").strip()
     password = data.get("password") or ""
     conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE mobile = ? AND password = ?", (mobile, password)).fetchone()
+    user = conn.execute(
+        "SELECT * FROM users WHERE mobile = ? AND password = ?",
+        (mobile, password),
+    ).fetchone()
     conn.close()
     if not user:
         return JSONResponse({"ok": False, "error": "بيانات الدخول غير صحيحة"}, status_code=401)
@@ -183,11 +201,13 @@ async def api_register(request: Request):
     data = await request.json()
     name = (data.get("name") or "").strip()
     mobile = (data.get("mobile") or "").strip()
-    password = data.get("password") or ""
+    password = data.get("password") or "123456"
     department = (data.get("department") or "قسم الميكانيكا - الغازات الطبية").strip()
     role = data.get("role") or "technician"
-    if not name or not mobile or not password:
-        return JSONResponse({"ok": False, "error": "أكمل الحقول المطلوبة"})
+    if role not in ("admin", "engineer", "supervisor", "technician", "nurse"):
+        role = "technician"
+    if not name or not mobile:
+        return JSONResponse({"ok": False, "error": "أدخل الاسم ورقم الجوال"})
     conn = get_db()
     try:
         conn.execute(
@@ -199,7 +219,7 @@ async def api_register(request: Request):
         conn.close()
         return JSONResponse({"ok": False, "error": "رقم الجوال مسجل مسبقاً"})
     conn.close()
-    return {"ok": True, "message": "تم تسجيل الحساب وبانتظار تفعيل المشرف"}
+    return {"ok": True, "message": "تم تسجيل الحساب وبانتظار تفعيل المدير"}
 
 
 @app.post("/api/logout")
@@ -256,13 +276,27 @@ async def create_request(request: Request):
 
 
 @app.get("/api/requests")
-async def list_requests(mobile: Optional[str] = None, status: Optional[str] = None):
+async def list_requests(request: Request, mobile: Optional[str] = None, status: Optional[str] = None):
+    user = get_current_user(request)
     conn = get_db()
     sql = "SELECT * FROM requests WHERE 1=1"
     params = []
-    if mobile:
-        sql += " AND requester_mobile = ?"
-        params.append(mobile.strip())
+
+    if user and user["role"] == "technician":
+        sql += " AND (assigned_tech_id = ? OR assigned_to = ? OR (assigned_tech_id IS NULL AND status = 'جديد'))"
+        params.extend([user["id"], user["name"]])
+    elif not user or (user and user["role"] == "nurse"):
+        if mobile:
+            sql += " AND requester_mobile = ?"
+            params.append(mobile.strip())
+        elif user:
+            sql += " AND requester_mobile = ?"
+            params.append(user["mobile"])
+    else:
+        if mobile:
+            sql += " AND requester_mobile = ?"
+            params.append(mobile.strip())
+
     if status:
         sql += " AND status = ?"
         params.append(status.strip())
@@ -270,6 +304,60 @@ async def list_requests(mobile: Optional[str] = None, status: Optional[str] = No
     rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
     conn.close()
     return {"ok": True, "requests": rows}
+
+
+@app.get("/api/technicians")
+async def list_technicians(request: Request):
+    user = get_current_user(request)
+    if not user or user["role"] not in ("admin", "engineer", "supervisor"):
+        return JSONResponse({"ok": False, "error": "غير مصرح"}, status_code=403)
+    conn = get_db()
+    techs = conn.execute(
+        "SELECT id, name, mobile, department, active FROM users WHERE role = 'technician' AND active = 1 ORDER BY name"
+    ).fetchall()
+    result = []
+    for t in techs:
+        active_cnt = conn.execute(
+            "SELECT COUNT(*) FROM requests WHERE assigned_tech_id = ? AND status IN ('جديد', 'موجّه', 'قيد التنفيذ')",
+            (t["id"],),
+        ).fetchone()[0]
+        item = dict(t)
+        item["active_load"] = active_cnt
+        item["availability"] = "متاح" if active_cnt == 0 else "مشغول"
+        result.append(item)
+    conn.close()
+    return {"ok": True, "technicians": result}
+
+
+@app.post("/api/requests/{req_id}/assign")
+async def assign_request(req_id: int, request: Request):
+    user = get_current_user(request)
+    if not user or user["role"] not in ("admin", "engineer", "supervisor"):
+        return JSONResponse({"ok": False, "error": "التوجيه متاح للمدير والمهندس فقط"}, status_code=403)
+    data = await request.json()
+    tech_id = data.get("tech_id")
+    if not tech_id:
+        return JSONResponse({"ok": False, "error": "اختر فني أولاً"})
+    conn = get_db()
+    tech = conn.execute(
+        "SELECT id, name FROM users WHERE id = ? AND role = 'technician' AND active = 1",
+        (int(tech_id),),
+    ).fetchone()
+    if not tech:
+        conn.close()
+        return JSONResponse({"ok": False, "error": "الفني غير موجود أو غير مفعل"}, status_code=404)
+    req = conn.execute("SELECT status FROM requests WHERE id = ?", (req_id,)).fetchone()
+    if not req:
+        conn.close()
+        return JSONResponse({"ok": False, "error": "الطلب غير موجود"}, status_code=404)
+    new_status = "قيد التنفيذ" if req["status"] == "قيد التنفيذ" else "موجّه"
+    conn.execute(
+        "UPDATE requests SET assigned_tech_id = ?, assigned_to = ?, status = ? WHERE id = ?",
+        (tech["id"], tech["name"], new_status, req_id),
+    )
+    conn.commit()
+    conn.close()
+    return {"ok": True, "assigned_to": tech["name"]}
 
 
 @app.post("/api/requests/{req_id}/status")
@@ -286,14 +374,17 @@ async def update_request_status(req_id: int, request: Request):
         return JSONResponse({"ok": False, "error": "الطلب غير موجود"}, status_code=404)
 
     if action == "accept":
-        conn.execute("UPDATE requests SET status = 'قيد التنفيذ', assigned_to = ? WHERE id = ?", (user["name"], req_id))
+        conn.execute(
+            "UPDATE requests SET status = 'قيد التنفيذ', assigned_tech_id = COALESCE(assigned_tech_id, ?), assigned_to = ? WHERE id = ?",
+            (user["id"], user["name"], req_id),
+        )
     elif action == "complete":
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
         serial = (data.get("cylinder_serial") or "").strip()
         notes = (data.get("tech_notes") or "").strip()
         conn.execute(
-            "UPDATE requests SET status = 'مكتمل', assigned_to = COALESCE(assigned_to, ?), cylinder_serial = ?, tech_notes = ?, completed_at = ? WHERE id = ?",
-            (user["name"], serial, notes, now_str, req_id),
+            "UPDATE requests SET status = 'مكتمل', assigned_tech_id = COALESCE(assigned_tech_id, ?), assigned_to = COALESCE(assigned_to, ?), cylinder_serial = ?, tech_notes = ?, completed_at = ? WHERE id = ?",
+            (user["id"], user["name"], serial, notes, now_str, req_id),
         )
         inv = conn.execute(
             "SELECT * FROM inventory WHERE gas_name = ? AND cylinder_size = ?",
@@ -330,8 +421,8 @@ async def get_inventory():
 @app.post("/api/inventory/adjust")
 async def adjust_inventory(request: Request):
     user = get_current_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "error": "يلزم تسجيل الدخول"}, status_code=401)
+    if not user or user["role"] not in ("admin", "engineer", "supervisor"):
+        return JSONResponse({"ok": False, "error": "غير مصرح"}, status_code=403)
     data = await request.json()
     inv_id = int(data.get("id"))
     op = data.get("op")
@@ -372,6 +463,51 @@ async def list_users(request: Request):
     users = [dict(r) for r in conn.execute("SELECT id, name, mobile, department, role, active FROM users ORDER BY id").fetchall()]
     conn.close()
     return {"ok": True, "users": users}
+
+
+@app.post("/api/users/create")
+async def create_user_by_admin(request: Request):
+    user = get_current_user(request)
+    if not user or user["role"] not in ("admin", "engineer"):
+        return JSONResponse({"ok": False, "error": "غير مصرح"}, status_code=403)
+    data = await request.json()
+    name = (data.get("name") or "").strip()
+    mobile = (data.get("mobile") or "").strip()
+    password = (data.get("password") or "123456").strip()
+    department = (data.get("department") or "قسم الميكانيكا - الغازات الطبية").strip()
+    role = data.get("role") or "technician"
+    active = 1 if data.get("active", True) else 0
+    if not name or not mobile:
+        return JSONResponse({"ok": False, "error": "أدخل الاسم ورقم الجوال"})
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO users (name, mobile, password, department, role, active) VALUES (?, ?, ?, ?, ?, ?)",
+            (name, mobile, password, department, role, active),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.close()
+        return JSONResponse({"ok": False, "error": "رقم الجوال مسجل مسبقاً"})
+    conn.close()
+    return {"ok": True}
+
+
+@app.post("/api/users/{uid}/update")
+async def update_user_role(uid: int, request: Request):
+    user = get_current_user(request)
+    if not user or user["role"] not in ("admin", "engineer"):
+        return JSONResponse({"ok": False, "error": "غير مصرح"}, status_code=403)
+    data = await request.json()
+    role = data.get("role")
+    active = 1 if data.get("active") else 0
+    if role not in ("admin", "engineer", "supervisor", "technician", "nurse"):
+        return JSONResponse({"ok": False, "error": "دور غير صالح"})
+    conn = get_db()
+    conn.execute("UPDATE users SET role = ?, active = ? WHERE id = ?", (role, active, uid))
+    conn.commit()
+    conn.close()
+    return {"ok": True}
 
 
 @app.post("/api/users/{uid}/toggle")
