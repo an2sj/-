@@ -94,21 +94,11 @@
           </div>
           <div>
             <label id="lblGas" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">نوع الغاز</label>
-            <select id="reqGas" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option value="أكسجين طبي (O₂)">أكسجين طبي (O₂) / Medical O₂</option>
-              <option value="هواء طبي (Medical Air)">هواء طبي (Medical Air)</option>
-              <option value="ثاني أكسيد الكربون (CO₂)">ثاني أكسيد الكربون (CO₂)</option>
-              <option value="نيتروجين (N₂)">نيتروجين (N₂)</option>
-              <option value="أكسيد النيتروز (N₂O)">أكسيد النيتروز (N₂O)</option>
-            </select>
+            <select id="reqGas" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm"></select>
           </div>
           <div>
             <label id="lblSize" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">حجم الأسطوانة</label>
-            <select id="reqSize" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option value="كبيرة (J / 50L)">كبيرة (J / 50L)</option>
-              <option value="متوسطة (E / 10L)">متوسطة (E / 10L)</option>
-              <option value="صغيرة / محمولة (D)">صغيرة / محمولة (D)</option>
-            </select>
+            <select id="reqSize" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm"></select>
           </div>
           <div>
             <label id="lblQty" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الكمية</label>
@@ -116,10 +106,7 @@
           </div>
           <div>
             <label id="lblPriority" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الأولوية</label>
-            <select id="reqPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option value="عادي">عادي / Normal</option>
-              <option value="عاجل">عاجل / Urgent</option>
-            </select>
+            <select id="reqPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm"></select>
           </div>
           <div>
             <label id="lblName" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
@@ -149,9 +136,9 @@
 
     <!-- Staff Login View (Main Portal /) -->
     <section id="loginSection" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <h2 id="loginHeading" class="font-bold text-base">دخول الكادر (مدير / مهندس / مشرف / فني)</h2>
-        <button id="regToggleBtn" onclick="toggleRegisterBox()" class="text-xs font-semibold text-jhc dark:text-emerald-400">طلب تسجيل حساب</button>
+        <button id="regToggleBtn" onclick="toggleRegisterBox()" class="text-xs font-semibold text-jhc dark:text-emerald-400 shrink-0">طلب تسجيل حساب</button>
       </div>
       <input id="loginMobile" placeholder="رقم الجوال" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
       <input id="loginPassword" type="password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
@@ -234,45 +221,32 @@
     <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="modalReqTitle" class="font-bold text-base">رفع طلب غازات طبية (كادر)</h3>
-        <button onclick="closeStaffRequestModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
+        <button id="modalCloseBtn" onclick="closeStaffRequestModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
+          <label id="mLblDept" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
           <input id="mDept" placeholder="مثال: العمليات OR" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
+          <label id="mLblLoc" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
           <input id="mLocation" placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
-        <select id="mGas" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option value="أكسجين طبي (O₂)">أكسجين طبي (O₂)</option>
-          <option value="هواء طبي (Medical Air)">هواء طبي (Medical Air)</option>
-          <option value="ثاني أكسيد الكربون (CO₂)">ثاني أكسيد الكربون (CO₂)</option>
-          <option value="نيتروجين (N₂)">نيتروجين (N₂)</option>
-          <option value="أكسيد النيتروز (N₂O)">أكسيد النيتروز (N₂O)</option>
-        </select>
-        <select id="mSize" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option value="كبيرة (J / 50L)">كبيرة (J / 50L)</option>
-          <option value="متوسطة (E / 10L)">متوسطة (E / 10L)</option>
-          <option value="صغيرة / محمولة (D)">صغيرة / محمولة (D)</option>
-        </select>
+        <select id="mGas" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select>
+        <select id="mSize" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select>
         <input id="mQty" type="number" min="1" value="1" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-        <select id="mPriority" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option value="عادي">عادي</option>
-          <option value="عاجل">عاجل</option>
-        </select>
+        <select id="mPriority" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select>
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
+          <label id="mLblName" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
           <input id="mName" placeholder="اسم الطالب *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
+          <label id="mLblMobile" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
           <input id="mMobile" placeholder="رقم الجوال أو التحويلة *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
       </div>
       <textarea id="mNotes" rows="2" placeholder="ملاحظات إضافية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm"></textarea>
-      <button onclick="submitRequest('staff')" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
+      <button id="mSubmitBtn" onclick="submitRequest('staff')" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
       <div id="mMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
     </div>
   </div>
@@ -282,7 +256,7 @@
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-center">
       <div class="flex items-center justify-between">
         <h3 id="qrTitle" class="font-bold text-base">باركود طلبات الأكسجين والأقسام</h3>
-        <button onclick="closeQrModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
+        <button id="qrCloseBtn" onclick="closeQrModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
       <p id="qrDesc" class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة البلاغات مباشرة.</p>
       <div class="flex justify-center">
@@ -312,6 +286,25 @@
     let currentFilter = '';
     let currentLang = localStorage.getItem('mgms_lang') || 'ar';
 
+    const GAS_OPTIONS = [
+      { value: 'أكسجين طبي (O₂)', ar: 'أكسجين طبي (O₂)', en: 'Medical Oxygen (O₂)' },
+      { value: 'هواء طبي (Medical Air)', ar: 'هواء طبي (Medical Air)', en: 'Medical Air' },
+      { value: 'ثاني أكسيد الكربون (CO₂)', ar: 'ثاني أكسيد الكربون (CO₂)', en: 'Carbon Dioxide (CO₂)' },
+      { value: 'نيتروجين (N₂)', ar: 'نيتروجين (N₂)', en: 'Nitrogen (N₂)' },
+      { value: 'أكسيد النيتروز (N₂O)', ar: 'أكسيد النيتروز (N₂O)', en: 'Nitrous Oxide (N₂O)' }
+    ];
+
+    const SIZE_OPTIONS = [
+      { value: 'كبيرة (J / 50L)', ar: 'كبيرة (J / 50L)', en: 'Large (J / 50L)' },
+      { value: 'متوسطة (E / 10L)', ar: 'متوسطة (E / 10L)', en: 'Medium (E / 10L)' },
+      { value: 'صغيرة / محمولة (D)', ar: 'صغيرة / محمولة (D)', en: 'Small / Portable (D)' }
+    ];
+
+    const PRIORITY_OPTIONS = [
+      { value: 'عادي', ar: 'عادي', en: 'Normal' },
+      { value: 'عاجل', ar: 'عاجل', en: 'Urgent' }
+    ];
+
     const I18N = {
       ar: {
         hospital: 'مستشفى الأمير محمد بن ناصر',
@@ -331,11 +324,25 @@
         lblName: 'اسم الطالب <span class="text-red-500">*</span>',
         lblMobile: 'رقم الجوال أو التحويلة <span class="text-red-500">*</span>',
         lblNotes: 'ملاحظات إضافية (اختياري)',
+        phDept: 'مثال: العمليات OR',
+        phLoc: 'الموقع / الغرفة',
+        phName: 'اسم الطالب *',
+        phMobile: 'رقم الجوال أو التحويلة *',
+        phNotes: 'ملاحظات إضافية (اختياري)',
+        phTrack: 'أدخل رقم الجوال أو التحويلة لمتابعة طلباتك',
         submitReqBtn: 'إرسال الطلب',
         trackSearchBtn: 'بحث',
         loginHeading: 'دخول الكادر (مدير / مهندس / مشرف / فني)',
         regToggleBtn: 'طلب تسجيل حساب',
+        phLoginMobile: 'رقم الجوال',
+        phLoginPass: 'كلمة المرور',
         loginBtn: 'تسجيل الدخول',
+        regHint: 'سيبقى الحساب غير مفعل حتى يفعّله مدير النظام ويحدد دوره.',
+        phRegName: 'الاسم الكامل *',
+        phRegMobile: 'رقم الجوال *',
+        phRegDept: 'القسم',
+        phRegPass: 'كلمة المرور',
+        regSubmitBtn: 'إرسال طلب التفعيل',
         logoutBtn: 'تسجيل الخروج',
         staffNewReqBtn: '+ طلب جديد',
         qrModalBtn: 'باركود الأقسام',
@@ -345,7 +352,13 @@
         cntDone: 'مكتمل',
         invHeading: 'مخزون الأسطوانات',
         addUserHeading: 'إضافة وتفعيل مستخدم جديد',
+        phNewUserName: 'اسم الموظف *',
+        phNewUserMobile: 'رقم الجوال *',
+        phNewUserPass: 'كلمة المرور (الافتراضي 123456)',
+        phNewUserDept: 'القسم',
         addUserBtn: 'إضافة وتفعيل',
+        modalReqTitle: 'رفع طلب غازات طبية (كادر)',
+        closeBtn: 'إغلاق',
         navReq: 'الطلبات',
         navInv: 'المخزون',
         navUsers: 'المستخدمون',
@@ -375,11 +388,25 @@
         lblName: 'Requester Name <span class="text-red-500">*</span>',
         lblMobile: 'Mobile or Extension <span class="text-red-500">*</span>',
         lblNotes: 'Additional Notes (Optional)',
+        phDept: 'e.g. Operating Room (OR)',
+        phLoc: 'Location / Room',
+        phName: 'Requester Name *',
+        phMobile: 'Mobile or Extension *',
+        phNotes: 'Additional notes (optional)',
+        phTrack: 'Enter mobile or extension to track requests',
         submitReqBtn: 'Submit Request',
         trackSearchBtn: 'Search',
         loginHeading: 'Staff Login (Admin / Engineer / Supervisor / Tech)',
         regToggleBtn: 'Request Account',
+        phLoginMobile: 'Mobile Number',
+        phLoginPass: 'Password',
         loginBtn: 'Sign In',
+        regHint: 'Account stays inactive until approved and assigned a role by the admin.',
+        phRegName: 'Full Name *',
+        phRegMobile: 'Mobile Number *',
+        phRegDept: 'Department',
+        phRegPass: 'Password',
+        regSubmitBtn: 'Submit Registration',
         logoutBtn: 'Sign Out',
         staffNewReqBtn: '+ New Request',
         qrModalBtn: 'Dept QR Code',
@@ -389,7 +416,13 @@
         cntDone: 'Completed',
         invHeading: 'Cylinder Inventory',
         addUserHeading: 'Add & Activate User',
+        phNewUserName: 'Employee Name *',
+        phNewUserMobile: 'Mobile Number *',
+        phNewUserPass: 'Password (default 123456)',
+        phNewUserDept: 'Department',
         addUserBtn: 'Add & Activate',
+        modalReqTitle: 'Create Medical Gas Request (Staff)',
+        closeBtn: 'Close',
         navReq: 'Requests',
         navInv: 'Inventory',
         navUsers: 'Users',
@@ -403,13 +436,24 @@
       }
     };
 
-    const ROLE_LABELS = {
-      admin: currentLang === 'en' ? 'System Admin' : 'مدير النظام',
-      engineer: currentLang === 'en' ? 'Medical Gas Engineer' : 'مهندس الغازات الطبية',
-      supervisor: currentLang === 'en' ? 'Supervisor' : 'مشرف الغازات الطبية',
-      technician: currentLang === 'en' ? 'Technician' : 'فني غازات طبية',
-      nurse: currentLang === 'en' ? 'Nurse / Requester' : 'ممرض / طالب خدمة'
-    };
+    function getRoleLabel(role) {
+      const map = {
+        admin: currentLang === 'en' ? 'System Admin' : 'مدير النظام',
+        engineer: currentLang === 'en' ? 'Medical Gas Engineer' : 'مهندس الغازات الطبية',
+        supervisor: currentLang === 'en' ? 'Supervisor' : 'مشرف الغازات الطبية',
+        technician: currentLang === 'en' ? 'Technician' : 'فني غازات طبية',
+        nurse: currentLang === 'en' ? 'Nurse / Requester' : 'ممرض / طالب خدمة'
+      };
+      return map[role] || role;
+    }
+
+    function populateSelect(id, options) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = options.map(o => `<option value="${o.value}">${currentLang === 'en' ? o.en : o.ar}</option>`).join('');
+      if (prev && options.some(o => o.value === prev)) el.value = prev;
+    }
 
     function applyLang(lang) {
       currentLang = lang === 'en' ? 'en' : 'ar';
@@ -417,6 +461,7 @@
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'en' ? 'ltr' : 'rtl';
       const t = I18N[currentLang];
+
       document.getElementById('hdrHospital').textContent = t.hospital;
       document.getElementById('hdrTitle').textContent = t.title;
       document.getElementById('hdrSub').textContent = t.sub;
@@ -434,11 +479,28 @@
       document.getElementById('lblName').innerHTML = t.lblName;
       document.getElementById('lblMobile').innerHTML = t.lblMobile;
       document.getElementById('lblNotes').textContent = t.lblNotes;
+
+      document.getElementById('reqDept').placeholder = t.phDept;
+      document.getElementById('reqLocation').placeholder = t.phLoc;
+      document.getElementById('reqName').placeholder = t.phName;
+      document.getElementById('reqMobile').placeholder = t.phMobile;
+      document.getElementById('reqNotes').placeholder = t.phNotes;
+      document.getElementById('trackMobile').placeholder = t.phTrack;
+
       document.getElementById('submitReqBtn').textContent = t.submitReqBtn;
       document.getElementById('trackSearchBtn').textContent = t.trackSearchBtn;
       document.getElementById('loginHeading').textContent = t.loginHeading;
       document.getElementById('regToggleBtn').textContent = t.regToggleBtn;
+      document.getElementById('loginMobile').placeholder = t.phLoginMobile;
+      document.getElementById('loginPassword').placeholder = t.phLoginPass;
       document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('regHint').textContent = t.regHint;
+      document.getElementById('regName').placeholder = t.phRegName;
+      document.getElementById('regMobile').placeholder = t.phRegMobile;
+      document.getElementById('regDept').placeholder = t.phRegDept;
+      document.getElementById('regPass').placeholder = t.phRegPass;
+      document.getElementById('regSubmitBtn').textContent = t.regSubmitBtn;
+
       document.getElementById('logoutBtn').textContent = t.logoutBtn;
       document.getElementById('staffNewReqBtn').textContent = t.staffNewReqBtn;
       document.getElementById('qrModalBtn').textContent = t.qrModalBtn;
@@ -448,14 +510,40 @@
       document.getElementById('lblCntDone').textContent = t.cntDone;
       document.getElementById('invHeading').textContent = t.invHeading;
       document.getElementById('addUserHeading').textContent = t.addUserHeading;
+      document.getElementById('newUserName').placeholder = t.phNewUserName;
+      document.getElementById('newUserMobile').placeholder = t.phNewUserMobile;
+      document.getElementById('newUserPass').placeholder = t.phNewUserPass;
+      document.getElementById('newUserDept').placeholder = t.phNewUserDept;
       document.getElementById('addUserBtn').textContent = t.addUserBtn;
+
+      document.getElementById('modalReqTitle').textContent = t.modalReqTitle;
+      document.getElementById('modalCloseBtn').textContent = t.closeBtn;
+      document.getElementById('mLblDept').innerHTML = t.lblDept;
+      document.getElementById('mLblLoc').innerHTML = t.lblLoc;
+      document.getElementById('mLblName').innerHTML = t.lblName;
+      document.getElementById('mLblMobile').innerHTML = t.lblMobile;
+      document.getElementById('mDept').placeholder = t.phDept;
+      document.getElementById('mLocation').placeholder = t.phLoc;
+      document.getElementById('mName').placeholder = t.phName;
+      document.getElementById('mMobile').placeholder = t.phMobile;
+      document.getElementById('mNotes').placeholder = t.phNotes;
+      document.getElementById('mSubmitBtn').textContent = t.submitReqBtn;
+
       document.getElementById('navReq').textContent = t.navReq;
       document.getElementById('navInv').textContent = t.navInv;
       document.getElementById('navUsers').textContent = t.navUsers;
       document.getElementById('qrTitle').textContent = t.qrTitle;
       document.getElementById('qrDesc').textContent = t.qrDesc;
+      document.getElementById('qrCloseBtn').textContent = t.closeBtn;
       document.getElementById('qrCopyBtn').textContent = t.qrCopyBtn;
       document.getElementById('qrOpenLink').textContent = t.qrOpenLink;
+
+      populateSelect('reqGas', GAS_OPTIONS);
+      populateSelect('reqSize', SIZE_OPTIONS);
+      populateSelect('reqPriority', PRIORITY_OPTIONS);
+      populateSelect('mGas', GAS_OPTIONS);
+      populateSelect('mSize', SIZE_OPTIONS);
+      populateSelect('mPriority', PRIORITY_OPTIONS);
       updateThemeBtnLabel();
     }
 
@@ -578,7 +666,7 @@
       }
 
       if (currentUser) {
-        document.getElementById('bannerRole').textContent = ROLE_LABELS[currentUser.role] || currentUser.role;
+        document.getElementById('bannerRole').textContent = getRoleLabel(currentUser.role);
         document.getElementById('bannerName').textContent = currentUser.name;
         document.getElementById('bannerDept').textContent = currentUser.department;
 
@@ -602,7 +690,7 @@
       });
       const data = await res.json();
       if (!data.ok) {
-        document.getElementById('loginMsg').textContent = data.error || 'تعذر الدخول';
+        document.getElementById('loginMsg').textContent = data.error || (currentLang === 'en' ? 'Login failed' : 'تعذر الدخول');
         return;
       }
       document.getElementById('loginMsg').textContent = '';
@@ -887,7 +975,7 @@
                   <option value="technician" ${u.role==='technician'?'selected':''}>${currentLang === 'en' ? 'Technician' : 'فني'}</option>
                   <option value="nurse" ${u.role==='nurse'?'selected':''}>${currentLang === 'en' ? 'Nurse' : 'ممرض'}</option>
                 </select>
-              ` : `<span class="text-xs font-semibold">${ROLE_LABELS[u.role] || u.role}</span>`}
+              ` : `<span class="text-xs font-semibold">${getRoleLabel(u.role)}</span>`}
               <button ${isSelf ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
                 ${u.active ? t.active : t.disabled}
               </button>
