@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>نظام إدارة الغازات الطبية | تجمع جازان الصحي</title>
+  <title>MGMS | Prince Mohammed bin Nasser Hospital</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -33,15 +33,16 @@
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="/jazan_health_logo.jpg.JPG" alt="شعار تجمع جازان الصحي" class="w-11 h-11 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
-        <div class="truncate">
-          <div class="font-bold text-sm sm:text-base truncate">تجمع جازان الصحي</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">قسم الميكانيكا - الغازات الطبية (MGMS)</div>
+        <img src="/jazan_health_logo.jpg" alt="Jazan Health Cluster Logo" class="w-11 h-11 rounded-xl object-contain bg-white p-0.5 border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="truncate leading-tight">
+          <div id="hdrHospital" class="text-[11px] font-semibold text-jhc dark:text-emerald-400 truncate">مستشفى الأمير محمد بن ناصر</div>
+          <div id="hdrTitle" class="font-bold text-sm sm:text-base truncate">تجمع جازان الصحي</div>
+          <div id="hdrSub" class="text-xs text-slate-500 dark:text-slate-400 truncate">قسم الميكانيكا - الغازات الطبية (MGMS)</div>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="backToLoginBtn" onclick="exitReportMode()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
-          دخول الكادر
+        <button id="langToggle" onclick="toggleLang()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
+          EN
         </button>
         <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
           ليلي
@@ -52,7 +53,7 @@
 
   <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
 
-    <!-- User Banner (when logged in) -->
+    <!-- User Banner (when logged in on staff portal) -->
     <section id="userBanner" class="hidden rounded-2xl bg-gradient-to-l from-jhc to-primary text-white p-4 shadow">
       <div class="flex items-center justify-between gap-3">
         <div>
@@ -64,15 +65,15 @@
           <button id="staffNewReqBtn" onclick="openStaffRequestModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 text-white text-xs font-bold">+ طلب جديد</button>
           <button id="qrModalBtn" onclick="openQrModal()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold">باركود الأقسام</button>
           <a id="exportBtn" href="/api/export/excel" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-center">تصدير Excel</a>
-          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-black/25 hover:bg-black/40 text-xs font-semibold">تسجيل الخروج</button>
+          <button id="logoutBtn" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-black/25 hover:bg-black/40 text-xs font-semibold">تسجيل الخروج</button>
         </div>
       </div>
     </section>
 
-    <!-- Nurse / Department QR Report View (Shown on ?report=1 or /report or #report) -->
+    <!-- Dedicated Department QR Report / Work Order Page (/report or /order or ?report=1) -->
     <section id="nurseSection" class="hidden space-y-4">
-      <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
-        بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول. الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.
+      <div id="nurseNotice" class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
+        بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -81,89 +82,89 @@
       </div>
 
       <div id="nurseCreateBox" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-        <h2 class="font-bold text-base">طلب غازات طبية</h2>
+        <h2 id="formHeading" class="font-bold text-base">طلب غازات طبية</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
-            <input id="reqDept" required placeholder="القسم (مثال: العمليات OR)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+            <label id="lblDept" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
+            <input id="reqDept" required placeholder="مثال: العمليات OR" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
+            <label id="lblLoc" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
             <input id="reqLocation" required placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">نوع الغاز</label>
+            <label id="lblGas" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">نوع الغاز</label>
             <select id="reqGas" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option>أكسجين طبي (O₂)</option>
-              <option>هواء طبي (Medical Air)</option>
-              <option>ثاني أكسيد الكربون (CO₂)</option>
-              <option>نيتروجين (N₂)</option>
-              <option>أكسيد النيتروز (N₂O)</option>
+              <option value="أكسجين طبي (O₂)">أكسجين طبي (O₂) / Medical O₂</option>
+              <option value="هواء طبي (Medical Air)">هواء طبي (Medical Air)</option>
+              <option value="ثاني أكسيد الكربون (CO₂)">ثاني أكسيد الكربون (CO₂)</option>
+              <option value="نيتروجين (N₂)">نيتروجين (N₂)</option>
+              <option value="أكسيد النيتروز (N₂O)">أكسيد النيتروز (N₂O)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">حجم الأسطوانة</label>
+            <label id="lblSize" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">حجم الأسطوانة</label>
             <select id="reqSize" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option>كبيرة (J / 50L)</option>
-              <option>متوسطة (E / 10L)</option>
-              <option>صغيرة / محمولة (D)</option>
+              <option value="كبيرة (J / 50L)">كبيرة (J / 50L)</option>
+              <option value="متوسطة (E / 10L)">متوسطة (E / 10L)</option>
+              <option value="صغيرة / محمولة (D)">صغيرة / محمولة (D)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الكمية</label>
-            <input id="reqQty" type="number" min="1" value="1" placeholder="الكمية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+            <label id="lblQty" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الكمية</label>
+            <input id="reqQty" type="number" min="1" value="1" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الأولوية</label>
+            <label id="lblPriority" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الأولوية</label>
             <select id="reqPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-              <option>عادي</option>
-              <option>عاجل</option>
+              <option value="عادي">عادي / Normal</option>
+              <option value="عاجل">عاجل / Urgent</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
+            <label id="lblName" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
             <input id="reqName" required placeholder="اسم الطالب *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
+            <label id="lblMobile" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
             <input id="reqMobile" required placeholder="رقم الجوال أو التحويلة *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">ملاحظات إضافية (اختياري)</label>
+          <label id="lblNotes" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">ملاحظات إضافية (اختياري)</label>
           <textarea id="reqNotes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm"></textarea>
         </div>
-        <button onclick="submitRequest('nurse')" class="w-full py-3 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
+        <button id="submitReqBtn" onclick="submitRequest('nurse')" class="w-full py-3 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
         <div id="reqMsg" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400"></div>
       </div>
 
       <div id="nurseTrackBox" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex gap-2">
           <input id="trackMobile" placeholder="أدخل رقم الجوال أو التحويلة لمتابعة طلباتك" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <button onclick="loadTrackedRequests()" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-bold">بحث</button>
+          <button id="trackSearchBtn" onclick="loadTrackedRequests()" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-bold">بحث</button>
         </div>
         <div id="trackList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- Staff Login View (Default main page) -->
+    <!-- Staff Login View (Main Portal /) -->
     <section id="loginSection" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="font-bold text-base">دخول الكادر (مدير / مهندس / مشرف / فني)</h2>
-        <button onclick="toggleRegisterBox()" class="text-xs font-semibold text-jhc dark:text-emerald-400">طلب تسجيل حساب</button>
+        <h2 id="loginHeading" class="font-bold text-base">دخول الكادر (مدير / مهندس / مشرف / فني)</h2>
+        <button id="regToggleBtn" onclick="toggleRegisterBox()" class="text-xs font-semibold text-jhc dark:text-emerald-400">طلب تسجيل حساب</button>
       </div>
       <input id="loginMobile" placeholder="رقم الجوال" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
       <input id="loginPassword" type="password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-      <button onclick="login()" class="w-full py-3 rounded-xl bg-primary hover:bg-secondary text-white font-bold text-sm">تسجيل الدخول</button>
+      <button id="loginBtn" onclick="login()" class="w-full py-3 rounded-xl bg-primary hover:bg-secondary text-white font-bold text-sm">تسجيل الدخول</button>
       <div id="loginMsg" class="text-sm text-red-600 dark:text-red-400 font-semibold"></div>
 
       <div id="registerBox" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-        <div class="text-xs text-slate-500 dark:text-slate-400">سيبقى الحساب غير مفعل حتى يفعّله مدير النظام ويحدد دوره.</div>
+        <div id="regHint" class="text-xs text-slate-500 dark:text-slate-400">سيبقى الحساب غير مفعل حتى يفعّله مدير النظام ويحدد دوره.</div>
         <input id="regName" placeholder="الاسم الكامل *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <input id="regMobile" placeholder="رقم الجوال *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <input id="regDept" placeholder="القسم" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <input id="regPass" type="password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-        <button onclick="registerAccount()" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-bold">إرسال طلب التفعيل</button>
+        <button id="regSubmitBtn" onclick="registerAccount()" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-bold">إرسال طلب التفعيل</button>
         <div id="regMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
       </div>
     </section>
@@ -173,15 +174,15 @@
       <div class="grid grid-cols-3 gap-2.5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-800">
           <div id="cntNew" class="text-2xl font-extrabold text-amber-600">0</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">جديد / موجّه</div>
+          <div id="lblCntNew" class="text-xs text-slate-500 dark:text-slate-400">جديد / موجّه</div>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-800">
           <div id="cntProg" class="text-2xl font-extrabold text-blue-600">0</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">قيد التنفيذ</div>
+          <div id="lblCntProg" class="text-xs text-slate-500 dark:text-slate-400">قيد التنفيذ</div>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 text-center border border-slate-200 dark:border-slate-800">
           <div id="cntDone" class="text-2xl font-extrabold text-emerald-600">0</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">مكتمل</div>
+          <div id="lblCntDone" class="text-xs text-slate-500 dark:text-slate-400">مكتمل</div>
         </div>
       </div>
 
@@ -199,14 +200,14 @@
 
       <!-- Tab: Inventory -->
       <div id="tabInventoryPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-        <h3 class="font-bold text-base">مخزون الأسطوانات</h3>
+        <h3 id="invHeading" class="font-bold text-base">مخزون الأسطوانات</h3>
         <div id="inventoryList" class="space-y-2.5"></div>
       </div>
 
       <!-- Tab: Users & Roles -->
       <div id="tabUsersPanel" class="hidden space-y-3">
         <div id="addUserBox" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
-          <h3 class="font-bold text-sm">إضافة وتفعيل مستخدم جديد</h3>
+          <h3 id="addUserHeading" class="font-bold text-sm">إضافة وتفعيل مستخدم جديد</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="newUserName" placeholder="اسم الموظف *" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
             <input id="newUserMobile" placeholder="رقم الجوال *" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
@@ -220,7 +221,7 @@
             </select>
           </div>
           <input id="newUserDept" placeholder="القسم" value="قسم الميكانيكا - الغازات الطبية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-          <button onclick="addUser()" class="w-full py-2.5 rounded-xl bg-jhc text-white font-bold text-sm">إضافة وتفعيل</button>
+          <button id="addUserBtn" onclick="addUser()" class="w-full py-2.5 rounded-xl bg-jhc text-white font-bold text-sm">إضافة وتفعيل</button>
         </div>
         <div id="usersList" class="space-y-2.5"></div>
       </div>
@@ -232,34 +233,34 @@
   <div id="staffReqModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">رفع طلب غازات طبية (كادر)</h3>
+        <h3 id="modalReqTitle" class="font-bold text-base">رفع طلب غازات طبية (كادر)</h3>
         <button onclick="closeStaffRequestModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
-          <input id="mDept" placeholder="القسم (مثال: العمليات OR)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+          <input id="mDept" placeholder="مثال: العمليات OR" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
           <input id="mLocation" placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         </div>
         <select id="mGas" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option>أكسجين طبي (O₂)</option>
-          <option>هواء طبي (Medical Air)</option>
-          <option>ثاني أكسيد الكربون (CO₂)</option>
-          <option>نيتروجين (N₂)</option>
-          <option>أكسيد النيتروز (N₂O)</option>
+          <option value="أكسجين طبي (O₂)">أكسجين طبي (O₂)</option>
+          <option value="هواء طبي (Medical Air)">هواء طبي (Medical Air)</option>
+          <option value="ثاني أكسيد الكربون (CO₂)">ثاني أكسيد الكربون (CO₂)</option>
+          <option value="نيتروجين (N₂)">نيتروجين (N₂)</option>
+          <option value="أكسيد النيتروز (N₂O)">أكسيد النيتروز (N₂O)</option>
         </select>
         <select id="mSize" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option>كبيرة (J / 50L)</option>
-          <option>متوسطة (E / 10L)</option>
-          <option>صغيرة / محمولة (D)</option>
+          <option value="كبيرة (J / 50L)">كبيرة (J / 50L)</option>
+          <option value="متوسطة (E / 10L)">متوسطة (E / 10L)</option>
+          <option value="صغيرة / محمولة (D)">صغيرة / محمولة (D)</option>
         </select>
-        <input id="mQty" type="number" min="1" value="1" placeholder="الكمية" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        <input id="mQty" type="number" min="1" value="1" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <select id="mPriority" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
-          <option>عادي</option>
-          <option>عاجل</option>
+          <option value="عادي">عادي</option>
+          <option value="عاجل">عاجل</option>
         </select>
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
@@ -276,20 +277,20 @@
     </div>
   </div>
 
-  <!-- QR Code Modal for Departments (Oxygen & Medical Gas Requests) -->
+  <!-- QR Code Modal -->
   <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 text-center">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">باركود طلبات الأكسجين والأقسام</h3>
+        <h3 id="qrTitle" class="font-bold text-base">باركود طلبات الأكسجين والأقسام</h3>
         <button onclick="closeQrModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة طلبات الأكسجين مباشرة.</p>
+      <p id="qrDesc" class="text-xs text-slate-500 dark:text-slate-400">امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة البلاغات مباشرة.</p>
       <div class="flex justify-center">
         <div id="qrCanvas" class="min-h-[204px] min-w-[204px] flex items-center justify-center p-3 bg-white rounded-2xl border border-slate-200"></div>
       </div>
       <input id="qrUrlInput" readonly class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs text-center" />
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="copyQrUrl()" class="py-2.5 rounded-xl bg-primary text-white text-xs font-bold">نسخ الرابط</button>
+        <button id="qrCopyBtn" onclick="copyQrUrl()" class="py-2.5 rounded-xl bg-primary text-white text-xs font-bold">نسخ الرابط</button>
         <a id="qrOpenLink" href="/report" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-jhc text-white text-xs font-bold flex items-center justify-center">فتح النموذج</a>
       </div>
       <div id="qrCopyMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
@@ -309,37 +310,184 @@
     let currentUser = null;
     let technicians = [];
     let currentFilter = '';
+    let currentLang = localStorage.getItem('mgms_lang') || 'ar';
+
+    const I18N = {
+      ar: {
+        hospital: 'مستشفى الأمير محمد بن ناصر',
+        title: 'تجمع جازان الصحي',
+        sub: 'قسم الميكانيكا - الغازات الطبية (MGMS)',
+        langBtn: 'EN',
+        notice: 'بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.',
+        tabCreate: 'تقديم طلب',
+        tabTrack: 'متابعة الطلب',
+        formHeading: 'طلب غازات طبية',
+        lblDept: 'القسم <span class="text-red-500">*</span>',
+        lblLoc: 'الموقع / الغرفة <span class="text-red-500">*</span>',
+        lblGas: 'نوع الغاز',
+        lblSize: 'حجم الأسطوانة',
+        lblQty: 'الكمية',
+        lblPriority: 'الأولوية',
+        lblName: 'اسم الطالب <span class="text-red-500">*</span>',
+        lblMobile: 'رقم الجوال أو التحويلة <span class="text-red-500">*</span>',
+        lblNotes: 'ملاحظات إضافية (اختياري)',
+        submitReqBtn: 'إرسال الطلب',
+        trackSearchBtn: 'بحث',
+        loginHeading: 'دخول الكادر (مدير / مهندس / مشرف / فني)',
+        regToggleBtn: 'طلب تسجيل حساب',
+        loginBtn: 'تسجيل الدخول',
+        logoutBtn: 'تسجيل الخروج',
+        staffNewReqBtn: '+ طلب جديد',
+        qrModalBtn: 'باركود الأقسام',
+        exportBtn: 'تصدير Excel',
+        cntNew: 'جديد / موجّه',
+        cntProg: 'قيد التنفيذ',
+        cntDone: 'مكتمل',
+        invHeading: 'مخزون الأسطوانات',
+        addUserHeading: 'إضافة وتفعيل مستخدم جديد',
+        addUserBtn: 'إضافة وتفعيل',
+        navReq: 'الطلبات',
+        navInv: 'المخزون',
+        navUsers: 'المستخدمون',
+        qrTitle: 'باركود طلبات الأكسجين والأقسام',
+        qrDesc: 'امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة البلاغات مباشرة.',
+        qrCopyBtn: 'نسخ الرابط',
+        qrOpenLink: 'فتح النموذج',
+        selfBadge: 'حسابك الحالي',
+        active: 'مفعل',
+        disabled: 'معطل'
+      },
+      en: {
+        hospital: 'Prince Mohammed bin Nasser Hospital',
+        title: 'Jazan Health Cluster',
+        sub: 'Mechanical Dept. - Medical Gases (MGMS)',
+        langBtn: 'عربي',
+        notice: 'Department & Nursing Medical Gas Portal — Fields marked with <span class="text-red-600 font-bold">*</span> are required.',
+        tabCreate: 'New Request',
+        tabTrack: 'Track Request',
+        formHeading: 'Medical Gas Request',
+        lblDept: 'Department <span class="text-red-500">*</span>',
+        lblLoc: 'Location / Room <span class="text-red-500">*</span>',
+        lblGas: 'Gas Type',
+        lblSize: 'Cylinder Size',
+        lblQty: 'Quantity',
+        lblPriority: 'Priority',
+        lblName: 'Requester Name <span class="text-red-500">*</span>',
+        lblMobile: 'Mobile or Extension <span class="text-red-500">*</span>',
+        lblNotes: 'Additional Notes (Optional)',
+        submitReqBtn: 'Submit Request',
+        trackSearchBtn: 'Search',
+        loginHeading: 'Staff Login (Admin / Engineer / Supervisor / Tech)',
+        regToggleBtn: 'Request Account',
+        loginBtn: 'Sign In',
+        logoutBtn: 'Sign Out',
+        staffNewReqBtn: '+ New Request',
+        qrModalBtn: 'Dept QR Code',
+        exportBtn: 'Export Excel',
+        cntNew: 'New / Assigned',
+        cntProg: 'In Progress',
+        cntDone: 'Completed',
+        invHeading: 'Cylinder Inventory',
+        addUserHeading: 'Add & Activate User',
+        addUserBtn: 'Add & Activate',
+        navReq: 'Requests',
+        navInv: 'Inventory',
+        navUsers: 'Users',
+        qrTitle: 'Oxygen & Department QR Code',
+        qrDesc: 'Scan the QR code or click "Open Form" to open the request page directly.',
+        qrCopyBtn: 'Copy Link',
+        qrOpenLink: 'Open Form',
+        selfBadge: 'Current Account',
+        active: 'Active',
+        disabled: 'Disabled'
+      }
+    };
 
     const ROLE_LABELS = {
-      admin: 'مدير النظام',
-      engineer: 'مهندس الغازات الطبية',
-      supervisor: 'مشرف الغازات الطبية',
-      technician: 'فني غازات طبية',
-      nurse: 'ممرض / طالب خدمة'
+      admin: currentLang === 'en' ? 'System Admin' : 'مدير النظام',
+      engineer: currentLang === 'en' ? 'Medical Gas Engineer' : 'مهندس الغازات الطبية',
+      supervisor: currentLang === 'en' ? 'Supervisor' : 'مشرف الغازات الطبية',
+      technician: currentLang === 'en' ? 'Technician' : 'فني غازات طبية',
+      nurse: currentLang === 'en' ? 'Nurse / Requester' : 'ممرض / طالب خدمة'
     };
+
+    function applyLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'ar';
+      localStorage.setItem('mgms_lang', currentLang);
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'en' ? 'ltr' : 'rtl';
+      const t = I18N[currentLang];
+      document.getElementById('hdrHospital').textContent = t.hospital;
+      document.getElementById('hdrTitle').textContent = t.title;
+      document.getElementById('hdrSub').textContent = t.sub;
+      document.getElementById('langToggle').textContent = t.langBtn;
+      document.getElementById('nurseNotice').innerHTML = t.notice;
+      document.getElementById('tabCreate').textContent = t.tabCreate;
+      document.getElementById('tabTrack').textContent = t.tabTrack;
+      document.getElementById('formHeading').textContent = t.formHeading;
+      document.getElementById('lblDept').innerHTML = t.lblDept;
+      document.getElementById('lblLoc').innerHTML = t.lblLoc;
+      document.getElementById('lblGas').textContent = t.lblGas;
+      document.getElementById('lblSize').textContent = t.lblSize;
+      document.getElementById('lblQty').textContent = t.lblQty;
+      document.getElementById('lblPriority').textContent = t.lblPriority;
+      document.getElementById('lblName').innerHTML = t.lblName;
+      document.getElementById('lblMobile').innerHTML = t.lblMobile;
+      document.getElementById('lblNotes').textContent = t.lblNotes;
+      document.getElementById('submitReqBtn').textContent = t.submitReqBtn;
+      document.getElementById('trackSearchBtn').textContent = t.trackSearchBtn;
+      document.getElementById('loginHeading').textContent = t.loginHeading;
+      document.getElementById('regToggleBtn').textContent = t.regToggleBtn;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('logoutBtn').textContent = t.logoutBtn;
+      document.getElementById('staffNewReqBtn').textContent = t.staffNewReqBtn;
+      document.getElementById('qrModalBtn').textContent = t.qrModalBtn;
+      document.getElementById('exportBtn').textContent = t.exportBtn;
+      document.getElementById('lblCntNew').textContent = t.cntNew;
+      document.getElementById('lblCntProg').textContent = t.cntProg;
+      document.getElementById('lblCntDone').textContent = t.cntDone;
+      document.getElementById('invHeading').textContent = t.invHeading;
+      document.getElementById('addUserHeading').textContent = t.addUserHeading;
+      document.getElementById('addUserBtn').textContent = t.addUserBtn;
+      document.getElementById('navReq').textContent = t.navReq;
+      document.getElementById('navInv').textContent = t.navInv;
+      document.getElementById('navUsers').textContent = t.navUsers;
+      document.getElementById('qrTitle').textContent = t.qrTitle;
+      document.getElementById('qrDesc').textContent = t.qrDesc;
+      document.getElementById('qrCopyBtn').textContent = t.qrCopyBtn;
+      document.getElementById('qrOpenLink').textContent = t.qrOpenLink;
+      updateThemeBtnLabel();
+    }
+
+    function toggleLang() {
+      applyLang(currentLang === 'ar' ? 'en' : 'ar');
+      renderLayout();
+    }
 
     function isReportMode() {
       const params = new URLSearchParams(window.location.search);
-      return params.get('report') === '1' || window.location.pathname.endsWith('/report') || window.location.hash === '#report';
+      return params.get('report') === '1' || window.location.pathname.endsWith('/report') || window.location.pathname.endsWith('/order') || window.location.hash === '#report';
     }
 
     function getReportUrl() {
       return `${window.location.origin}/report`;
     }
 
-    function exitReportMode() {
-      window.location.href = '/';
+    function updateThemeBtnLabel() {
+      const dark = document.documentElement.classList.contains('dark');
+      document.getElementById('themeToggle').textContent = currentLang === 'en' ? (dark ? 'Light' : 'Dark') : (dark ? 'نهاري' : 'ليلي');
     }
 
     function applyTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
       localStorage.setItem('mgms_theme', dark ? 'dark' : 'light');
-      document.getElementById('themeToggle').textContent = dark ? 'نهاري' : 'ليلي';
+      updateThemeBtnLabel();
     }
     function toggleTheme() {
       applyTheme(!document.documentElement.classList.contains('dark'));
     }
     applyTheme(localStorage.getItem('mgms_theme') === 'dark');
+    applyLang(currentLang);
 
     function switchNurseTab(tab) {
       const isCreate = tab === 'create';
@@ -387,12 +535,6 @@
       document.getElementById('qrUrlInput').value = url;
       const openLink = document.getElementById('qrOpenLink');
       openLink.href = url;
-      openLink.onclick = (e) => {
-        if (window.navigator.standalone) {
-          e.preventDefault();
-          window.location.href = url;
-        }
-      };
       document.getElementById('qrCopyMsg').textContent = '';
       const box = document.getElementById('qrCanvas');
       renderQrIntoBox(box, url);
@@ -407,9 +549,9 @@
       const url = document.getElementById('qrUrlInput').value;
       try {
         await navigator.clipboard.writeText(url);
-        document.getElementById('qrCopyMsg').textContent = 'تم نسخ رابط الأقسام';
+        document.getElementById('qrCopyMsg').textContent = currentLang === 'en' ? 'Link copied' : 'تم نسخ الرابط';
       } catch {
-        document.getElementById('qrCopyMsg').textContent = 'انسخ الرابط يدوياً من الخانة';
+        document.getElementById('qrCopyMsg').textContent = currentLang === 'en' ? 'Copy manually' : 'انسخ الرابط يدوياً';
       }
     }
 
@@ -423,14 +565,12 @@
     function renderLayout() {
       const reportMode = isReportMode();
       const isStaff = currentUser && currentUser.role !== 'nurse';
-      const showNursePortal = reportMode || (currentUser && currentUser.role === 'nurse');
 
-      document.getElementById('backToLoginBtn').classList.toggle('hidden', !reportMode);
-      document.getElementById('nurseSection').classList.toggle('hidden', !showNursePortal);
-      document.getElementById('loginSection').classList.toggle('hidden', !!currentUser || reportMode);
-      document.getElementById('userBanner').classList.toggle('hidden', !currentUser || reportMode);
-      document.getElementById('staffSection').classList.toggle('hidden', !isStaff || reportMode);
-      document.getElementById('staffNav').classList.toggle('hidden', !isStaff || reportMode);
+      document.getElementById('nurseSection').classList.toggle('hidden', !reportMode);
+      document.getElementById('loginSection').classList.toggle('hidden', reportMode || !!currentUser);
+      document.getElementById('userBanner').classList.toggle('hidden', reportMode || !currentUser);
+      document.getElementById('staffSection').classList.toggle('hidden', reportMode || !isStaff);
+      document.getElementById('staffNav').classList.toggle('hidden', reportMode || !isStaff);
 
       if (reportMode) {
         switchNurseTab('create');
@@ -448,13 +588,7 @@
         document.getElementById('navUsers').classList.toggle('hidden', !canManage);
         document.getElementById('addUserBox').classList.toggle('hidden', !['admin', 'engineer'].includes(currentUser.role));
 
-        if (currentUser.role === 'nurse') {
-          switchNurseTab('track');
-          document.getElementById('trackMobile').value = currentUser.mobile;
-          loadTrackedRequests();
-        } else {
-          switchStaffTab('requests');
-        }
+        switchStaffTab('requests');
       }
     }
 
@@ -482,7 +616,7 @@
       const regMsg = document.getElementById('regMsg');
       if (!name || !mobile) {
         regMsg.className = 'text-xs font-semibold text-red-600 dark:text-red-400';
-        regMsg.textContent = 'الاسم ورقم الجوال مطلوبان (*)';
+        regMsg.textContent = currentLang === 'en' ? 'Name (*) and mobile (*) are required.' : 'الاسم (*) ورقم الجوال (*) مطلوبان.';
         return;
       }
       const res = await fetch('/api/register', {
@@ -523,29 +657,23 @@
       const mobileEl = document.getElementById(isModal ? 'mMobile' : 'reqMobile');
       const msgEl = document.getElementById(isModal ? 'mMsg' : 'reqMsg');
 
-      const fields = [deptEl, locEl, nameEl, mobileEl];
-      fields.forEach(el => markFieldError(el, false));
+      [deptEl, locEl, nameEl, mobileEl].forEach(el => markFieldError(el, false));
 
       const name = nameEl.value.trim();
       const mobile = mobileEl.value.trim();
       const department = deptEl.value.trim();
       const location = locEl.value.trim();
 
-      if (!name || !mobile) {
+      if (!name || !mobile || !department || !location) {
         markFieldError(nameEl, !name);
         markFieldError(mobileEl, !mobile);
-        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
-        msgEl.textContent = 'لا يمكن إرسال الطلب: الاسم (*) ورقم الجوال أو التحويلة (*) ضروريان.';
-        ( !name ? nameEl : mobileEl ).focus();
-        return;
-      }
-
-      if (!department || !location) {
         markFieldError(deptEl, !department);
         markFieldError(locEl, !location);
         msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
-        msgEl.textContent = 'يرجى تعبئة القسم (*) والموقع / الغرفة (*).';
-        ( !department ? deptEl : locEl ).focus();
+        msgEl.textContent = currentLang === 'en'
+          ? 'Please fill all required (*) fields: Department, Location, Name, Mobile/Extension.'
+          : 'يرجى تعبئة الحقول الإلزامية (*): القسم، الموقع، الاسم، ورقم الجوال أو التحويلة.';
+        (!name ? nameEl : !mobile ? mobileEl : !department ? deptEl : locEl).focus();
         return;
       }
 
@@ -572,7 +700,9 @@
         return;
       }
       msgEl.className = 'text-sm font-semibold text-emerald-600 dark:text-emerald-400';
-      msgEl.textContent = `تم إرسال الطلب بنجاح — الكود: ${data.request_code}`;
+      msgEl.textContent = currentLang === 'en'
+        ? `Request submitted — Code: ${data.request_code}`
+        : `تم إرسال الطلب بنجاح — الكود: ${data.request_code}`;
       if (isModal) {
         locEl.value = '';
         document.getElementById('mNotes').value = '';
@@ -591,7 +721,7 @@
       const box = document.getElementById('trackList');
       const list = data.requests || [];
       if (!list.length) {
-        box.innerHTML = '<div class="text-sm text-slate-500">لا توجد طلبات مطابقة.</div>';
+        box.innerHTML = `<div class="text-sm text-slate-500">${currentLang === 'en' ? 'No matching requests.' : 'لا توجد طلبات مطابقة.'}</div>`;
         return;
       }
       box.innerHTML = list.map(r => `
@@ -602,7 +732,7 @@
           </div>
           <div class="font-bold text-sm">${r.gas_name} × ${r.quantity}</div>
           <div class="text-xs text-slate-500 dark:text-slate-400">${r.department} — ${r.location}</div>
-          ${r.assigned_to ? `<div class="text-xs text-emerald-600 dark:text-emerald-400">الفني: ${r.assigned_to}</div>` : ''}
+          ${r.assigned_to ? `<div class="text-xs text-emerald-600 dark:text-emerald-400">${currentLang === 'en' ? 'Tech' : 'الفني'}: ${r.assigned_to}</div>` : ''}
         </div>
       `).join('');
     }
@@ -639,7 +769,7 @@
 
       const box = document.getElementById('staffRequestsList');
       if (!rows.length) {
-        box.innerHTML = '<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500 border border-slate-200 dark:border-slate-800">لا توجد بلاغات حالياً.</div>';
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500 border border-slate-200 dark:border-slate-800">${currentLang === 'en' ? 'No requests.' : 'لا توجد بلاغات حالياً.'}</div>`;
         return;
       }
 
@@ -647,26 +777,26 @@
         const assignSelect = canAssign && r.status !== 'مكتمل' && r.status !== 'ملغى' ? `
           <div class="flex gap-2 pt-2">
             <select id="assign_${r.id}" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs">
-              <option value="">توجيه إلى فني...</option>
+              <option value="">${currentLang === 'en' ? 'Assign technician...' : 'توجيه إلى فني...'}</option>
               ${technicians.map(t => `
                 <option value="${t.id}" ${r.assigned_tech_id === t.id ? 'selected' : ''}>
                   ${t.name} (${t.availability} - ${t.active_load})
                 </option>
               `).join('')}
             </select>
-            <button onclick="assignTech(${r.id})" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">توجيه</button>
+            <button onclick="assignTech(${r.id})" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Assign' : 'توجيه'}</button>
           </div>
         ` : '';
 
         const actions = [];
         if (r.status === 'جديد' || r.status === 'موجّه') {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'accept')" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">قبول البلاغ</button>`);
+          actions.push(`<button onclick="updateStatus(${r.id}, 'accept')" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Accept' : 'قبول البلاغ'}</button>`);
         }
         if (r.status === 'قيد التنفيذ') {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'complete')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">تأكيد التسليم والإغلاق</button>`);
+          actions.push(`<button onclick="updateStatus(${r.id}, 'complete')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Complete' : 'تأكيد التسليم والإغلاق'}</button>`);
         }
         if (r.status !== 'مكتمل' && r.status !== 'ملغى' && canAssign) {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'cancel')" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-bold">إلغاء</button>`);
+          actions.push(`<button onclick="updateStatus(${r.id}, 'cancel')" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-bold">${currentLang === 'en' ? 'Cancel' : 'إلغاء'}</button>`);
         }
 
         return `
@@ -680,8 +810,8 @@
             </div>
             <div class="font-bold text-base">${r.gas_name} × ${r.quantity}</div>
             <div class="text-xs text-slate-500 dark:text-slate-400">${r.cylinder_size} | ${r.department} — ${r.location}</div>
-            <div class="text-xs">الطالب: ${r.requester_name} (${r.requester_mobile})</div>
-            <div class="text-xs text-emerald-700 dark:text-emerald-400">الفني الموجه: ${r.assigned_to || 'غير موجّه بعد'}</div>
+            <div class="text-xs">${currentLang === 'en' ? 'Requester' : 'الطالب'}: ${r.requester_name} (${r.requester_mobile})</div>
+            <div class="text-xs text-emerald-700 dark:text-emerald-400">${currentLang === 'en' ? 'Assigned' : 'الفني الموجه'}: ${r.assigned_to || (currentLang === 'en' ? 'Unassigned' : 'غير موجّه بعد')}</div>
             ${assignSelect}
             ${actions.length ? `<div class="flex flex-wrap gap-2 pt-2">${actions.join('')}</div>` : ''}
           </div>
@@ -724,8 +854,8 @@
             <div class="text-xs text-slate-500 dark:text-slate-400">${item.cylinder_size}</div>
           </div>
           <div class="text-xs font-bold text-right">
-            <div>ممتلئة: ${item.full_count}</div>
-            <div class="text-slate-500">فارغة: ${item.empty_count}</div>
+            <div>${currentLang === 'en' ? 'Full' : 'ممتلئة'}: ${item.full_count}</div>
+            <div class="text-slate-500">${currentLang === 'en' ? 'Empty' : 'فارغة'}: ${item.empty_count}</div>
           </div>
         </div>
       `).join('');
@@ -736,6 +866,7 @@
       const data = await res.json();
       const box = document.getElementById('usersList');
       const canEditRole = ['admin', 'engineer'].includes(currentUser.role);
+      const t = I18N[currentLang];
       box.innerHTML = (data.users || []).map(u => {
         const isSelf = u.id === currentUser.id;
         return `
@@ -743,22 +874,22 @@
             <div>
               <div class="font-bold text-sm flex items-center gap-2">
                 <span>${u.name}</span>
-                ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">حسابك الحالي</span>' : ''}
+                ${isSelf ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">${t.selfBadge}</span>` : ''}
               </div>
               <div class="text-xs text-slate-500 dark:text-slate-400">${u.mobile} | ${u.department}</div>
             </div>
             <div class="flex items-center gap-2">
               ${canEditRole ? `
                 <select ${isSelf ? 'disabled' : ''} onchange="saveUserRole(${u.id}, this.value, ${u.active})" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
-                  <option value="admin" ${u.role==='admin'?'selected':''}>مدير</option>
-                  <option value="engineer" ${u.role==='engineer'?'selected':''}>مهندس</option>
-                  <option value="supervisor" ${u.role==='supervisor'?'selected':''}>مشرف</option>
-                  <option value="technician" ${u.role==='technician'?'selected':''}>فني</option>
-                  <option value="nurse" ${u.role==='nurse'?'selected':''}>ممرض</option>
+                  <option value="admin" ${u.role==='admin'?'selected':''}>${currentLang === 'en' ? 'Admin' : 'مدير'}</option>
+                  <option value="engineer" ${u.role==='engineer'?'selected':''}>${currentLang === 'en' ? 'Engineer' : 'مهندس'}</option>
+                  <option value="supervisor" ${u.role==='supervisor'?'selected':''}>${currentLang === 'en' ? 'Supervisor' : 'مشرف'}</option>
+                  <option value="technician" ${u.role==='technician'?'selected':''}>${currentLang === 'en' ? 'Technician' : 'فني'}</option>
+                  <option value="nurse" ${u.role==='nurse'?'selected':''}>${currentLang === 'en' ? 'Nurse' : 'ممرض'}</option>
                 </select>
               ` : `<span class="text-xs font-semibold">${ROLE_LABELS[u.role] || u.role}</span>`}
               <button ${isSelf ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
-                ${u.active ? 'مفعل' : 'معطل'}
+                ${u.active ? t.active : t.disabled}
               </button>
             </div>
           </div>
@@ -769,7 +900,7 @@
     async function addUser() {
       const name = document.getElementById('newUserName').value.trim();
       const mobile = document.getElementById('newUserMobile').value.trim();
-      if (!name || !mobile) return alert('الاسم (*) ورقم الجوال (*) مطلوبان');
+      if (!name || !mobile) return alert(currentLang === 'en' ? 'Name and mobile are required' : 'الاسم ورقم الجوال مطلوبان');
       const res = await fetch('/api/users/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
