@@ -72,7 +72,7 @@
     <!-- Nurse / Department QR Report View (Shown on ?report=1 or /report or #report) -->
     <section id="nurseSection" class="hidden space-y-4">
       <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
-        بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول.
+        بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — لا تتطلب تسجيل دخول. الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -83,36 +83,63 @@
       <div id="nurseCreateBox" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
         <h2 class="font-bold text-base">طلب غازات طبية</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="reqDept" placeholder="القسم (مثال: العمليات OR)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <input id="reqLocation" placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <select id="reqGas" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-            <option>أكسجين طبي (O₂)</option>
-            <option>هواء طبي (Medical Air)</option>
-            <option>ثاني أكسيد الكربون (CO₂)</option>
-            <option>نيتروجين (N₂)</option>
-            <option>أكسيد النيتروز (N₂O)</option>
-          </select>
-          <select id="reqSize" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-            <option>كبيرة (J / 50L)</option>
-            <option>متوسطة (E / 10L)</option>
-            <option>صغيرة / محمولة (D)</option>
-          </select>
-          <input id="reqQty" type="number" min="1" value="1" placeholder="الكمية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <select id="reqPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
-            <option>عادي</option>
-            <option>عاجل</option>
-          </select>
-          <input id="reqName" placeholder="اسم الطالب" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
-          <input id="reqMobile" placeholder="رقم الجوال (05xxxxxxxx)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
+            <input id="reqDept" required placeholder="القسم (مثال: العمليات OR)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
+            <input id="reqLocation" required placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">نوع الغاز</label>
+            <select id="reqGas" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
+              <option>أكسجين طبي (O₂)</option>
+              <option>هواء طبي (Medical Air)</option>
+              <option>ثاني أكسيد الكربون (CO₂)</option>
+              <option>نيتروجين (N₂)</option>
+              <option>أكسيد النيتروز (N₂O)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">حجم الأسطوانة</label>
+            <select id="reqSize" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
+              <option>كبيرة (J / 50L)</option>
+              <option>متوسطة (E / 10L)</option>
+              <option>صغيرة / محمولة (D)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الكمية</label>
+            <input id="reqQty" type="number" min="1" value="1" placeholder="الكمية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الأولوية</label>
+            <select id="reqPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm">
+              <option>عادي</option>
+              <option>عاجل</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
+            <input id="reqName" required placeholder="اسم الطالب *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
+            <input id="reqMobile" required placeholder="رقم الجوال أو التحويلة *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          </div>
         </div>
-        <textarea id="reqNotes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm"></textarea>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">ملاحظات إضافية (اختياري)</label>
+          <textarea id="reqNotes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm"></textarea>
+        </div>
         <button onclick="submitRequest('nurse')" class="w-full py-3 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
         <div id="reqMsg" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400"></div>
       </div>
 
       <div id="nurseTrackBox" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
         <div class="flex gap-2">
-          <input id="trackMobile" placeholder="أدخل رقم الجوال لمتابعة طلباتك" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
+          <input id="trackMobile" placeholder="أدخل رقم الجوال أو التحويلة لمتابعة طلباتك" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm" />
           <button onclick="loadTrackedRequests()" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-bold">بحث</button>
         </div>
         <div id="trackList" class="space-y-2.5"></div>
@@ -132,8 +159,8 @@
 
       <div id="registerBox" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
         <div class="text-xs text-slate-500 dark:text-slate-400">سيبقى الحساب غير مفعل حتى يفعّله مدير النظام ويحدد دوره.</div>
-        <input id="regName" placeholder="الاسم الكامل" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-        <input id="regMobile" placeholder="رقم الجوال" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        <input id="regName" placeholder="الاسم الكامل *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        <input id="regMobile" placeholder="رقم الجوال *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <input id="regDept" placeholder="القسم" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <input id="regPass" type="password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
         <button onclick="registerAccount()" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-sm font-bold">إرسال طلب التفعيل</button>
@@ -181,8 +208,8 @@
         <div id="addUserBox" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
           <h3 class="font-bold text-sm">إضافة وتفعيل مستخدم جديد</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="newUserName" placeholder="اسم الموظف" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-            <input id="newUserMobile" placeholder="رقم الجوال" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+            <input id="newUserName" placeholder="اسم الموظف *" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+            <input id="newUserMobile" placeholder="رقم الجوال *" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
             <input id="newUserPass" placeholder="كلمة المرور (الافتراضي 123456)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
             <select id="newUserRole" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
               <option value="technician">فني (technician)</option>
@@ -209,8 +236,14 @@
         <button onclick="closeStaffRequestModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">إغلاق</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <input id="mDept" placeholder="القسم (مثال: العمليات OR)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-        <input id="mLocation" placeholder="الموقع / الغرفة" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">القسم <span class="text-red-500">*</span></label>
+          <input id="mDept" placeholder="القسم (مثال: العمليات OR)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">الموقع / الغرفة <span class="text-red-500">*</span></label>
+          <input id="mLocation" placeholder="الموقع / الغرفة" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        </div>
         <select id="mGas" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm">
           <option>أكسجين طبي (O₂)</option>
           <option>هواء طبي (Medical Air)</option>
@@ -228,8 +261,14 @@
           <option>عادي</option>
           <option>عاجل</option>
         </select>
-        <input id="mName" placeholder="اسم الطالب" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
-        <input id="mMobile" placeholder="رقم الجوال" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">اسم الطالب <span class="text-red-500">*</span></label>
+          <input id="mName" placeholder="اسم الطالب *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">رقم الجوال أو التحويلة <span class="text-red-500">*</span></label>
+          <input id="mMobile" placeholder="رقم الجوال أو التحويلة *" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
+        </div>
       </div>
       <textarea id="mNotes" rows="2" placeholder="ملاحظات إضافية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm"></textarea>
       <button onclick="submitRequest('staff')" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
@@ -438,18 +477,27 @@
     }
 
     async function registerAccount() {
+      const name = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const regMsg = document.getElementById('regMsg');
+      if (!name || !mobile) {
+        regMsg.className = 'text-xs font-semibold text-red-600 dark:text-red-400';
+        regMsg.textContent = 'الاسم ورقم الجوال مطلوبان (*)';
+        return;
+      }
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: document.getElementById('regName').value.trim(),
-          mobile: document.getElementById('regMobile').value.trim(),
+          name,
+          mobile,
           department: document.getElementById('regDept').value.trim(),
           password: document.getElementById('regPass').value || '123456'
         })
       });
       const data = await res.json();
-      document.getElementById('regMsg').textContent = data.message || data.error;
+      regMsg.className = `text-xs font-semibold ${data.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`;
+      regMsg.textContent = data.message || data.error;
     }
 
     async function logout() {
@@ -460,17 +508,56 @@
       renderLayout();
     }
 
+    function markFieldError(el, isError) {
+      if (!el) return;
+      el.classList.toggle('border-red-500', isError);
+      el.classList.toggle('ring-2', isError);
+      el.classList.toggle('ring-red-500/30', isError);
+    }
+
     async function submitRequest(source) {
       const isModal = source === 'staff';
+      const deptEl = document.getElementById(isModal ? 'mDept' : 'reqDept');
+      const locEl = document.getElementById(isModal ? 'mLocation' : 'reqLocation');
+      const nameEl = document.getElementById(isModal ? 'mName' : 'reqName');
+      const mobileEl = document.getElementById(isModal ? 'mMobile' : 'reqMobile');
+      const msgEl = document.getElementById(isModal ? 'mMsg' : 'reqMsg');
+
+      const fields = [deptEl, locEl, nameEl, mobileEl];
+      fields.forEach(el => markFieldError(el, false));
+
+      const name = nameEl.value.trim();
+      const mobile = mobileEl.value.trim();
+      const department = deptEl.value.trim();
+      const location = locEl.value.trim();
+
+      if (!name || !mobile) {
+        markFieldError(nameEl, !name);
+        markFieldError(mobileEl, !mobile);
+        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
+        msgEl.textContent = 'لا يمكن إرسال الطلب: الاسم (*) ورقم الجوال أو التحويلة (*) ضروريان.';
+        ( !name ? nameEl : mobileEl ).focus();
+        return;
+      }
+
+      if (!department || !location) {
+        markFieldError(deptEl, !department);
+        markFieldError(locEl, !location);
+        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
+        msgEl.textContent = 'يرجى تعبئة القسم (*) والموقع / الغرفة (*).';
+        ( !department ? deptEl : locEl ).focus();
+        return;
+      }
+
       const payload = {
-        department: document.getElementById(isModal ? 'mDept' : 'reqDept').value.trim(),
-        location: document.getElementById(isModal ? 'mLocation' : 'reqLocation').value.trim(),
+        department,
+        location,
         gas_name: document.getElementById(isModal ? 'mGas' : 'reqGas').value,
         cylinder_size: document.getElementById(isModal ? 'mSize' : 'reqSize').value,
         quantity: Number(document.getElementById(isModal ? 'mQty' : 'reqQty').value || 1),
         priority: document.getElementById(isModal ? 'mPriority' : 'reqPriority').value,
-        requester_name: document.getElementById(isModal ? 'mName' : 'reqName').value.trim(),
-        requester_mobile: document.getElementById(isModal ? 'mMobile' : 'reqMobile').value.trim(),
+        requester_name: name,
+        requester_mobile: mobile,
         notes: document.getElementById(isModal ? 'mNotes' : 'reqNotes').value.trim()
       };
       const res = await fetch('/api/requests', {
@@ -479,14 +566,15 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      const msgEl = document.getElementById(isModal ? 'mMsg' : 'reqMsg');
       if (!data.ok) {
+        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
         msgEl.textContent = data.error;
         return;
       }
+      msgEl.className = 'text-sm font-semibold text-emerald-600 dark:text-emerald-400';
       msgEl.textContent = `تم إرسال الطلب بنجاح — الكود: ${data.request_code}`;
       if (isModal) {
-        document.getElementById('mLocation').value = '';
+        locEl.value = '';
         document.getElementById('mNotes').value = '';
         loadStaffRequests();
         setTimeout(closeStaffRequestModal, 900);
@@ -679,12 +767,15 @@
     }
 
     async function addUser() {
+      const name = document.getElementById('newUserName').value.trim();
+      const mobile = document.getElementById('newUserMobile').value.trim();
+      if (!name || !mobile) return alert('الاسم (*) ورقم الجوال (*) مطلوبان');
       const res = await fetch('/api/users/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: document.getElementById('newUserName').value.trim(),
-          mobile: document.getElementById('newUserMobile').value.trim(),
+          name,
+          mobile,
           password: document.getElementById('newUserPass').value.trim() || '123456',
           role: document.getElementById('newUserRole').value,
           department: document.getElementById('newUserDept').value.trim(),
