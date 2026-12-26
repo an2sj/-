@@ -18,11 +18,11 @@ except ImportError:
 
 DATABASE_URL = (os.environ.get("DATABASE_URL") or "").strip()
 DB_PATH = os.environ.get("DB_PATH", "mgms_jhc.db")
-LOGO_PATH = "jazan_health_logo.jpg.JPG"
+LOGO_PATH = "jazan_health_logo.jpg"
 
 ADMIN_NAME = (os.environ.get("ADMIN_NAME") or "مدير النظام").strip()
-ADMIN_MOBILE = (os.environ.get("ADMIN_MOBILE") or "0500000001").strip()
-ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD") or "123456").strip()
+ADMIN_MOBILE = (os.environ.get("ADMIN_MOBILE") or "0542529027").strip()
+ADMIN_PASSWORD = (os.environ.get("ADMIN_PASSWORD") or "An2s9027@").strip()
 
 USE_PG = bool(DATABASE_URL and DATABASE_URL.startswith(("postgres://", "postgresql://")))
 
@@ -195,6 +195,9 @@ def init_db():
             )
         """)
 
+    # حذف الحسابات التجريبية القديمة نهائياً
+    db.execute("DELETE FROM users WHERE mobile IN ('0500000002', '0500000003', '0500000004')")
+
     # مزامنة/إنشاء حساب المدير من متغيرات البيئة
     existing_admin = db.execute("SELECT id FROM users WHERE mobile = ?", (ADMIN_MOBILE,)).fetchone()
     if existing_admin:
@@ -207,23 +210,6 @@ def init_db():
             "INSERT INTO users (name, mobile, password, department, role, active) VALUES (?, ?, ?, ?, 'admin', 1)",
             (ADMIN_NAME, ADMIN_MOBILE, ADMIN_PASSWORD, "إدارة التشغيل والصيانة"),
         )
-
-    seed_users = [
-        ("مهندس الغازات الطبية", "0500000002", "123456", "قسم الميكانيكا - الغازات الطبية", "engineer", 1),
-        ("مشرف الغازات الطبية", "0500000003", "123456", "قسم الميكانيكا - الغازات الطبية", "supervisor", 1),
-        ("فني غازات طبية", "0500000004", "123456", "قسم الميكانيكا - الغازات الطبية", "technician", 1),
-    ]
-    for u in seed_users:
-        if USE_PG:
-            db.execute(
-                "INSERT INTO users (name, mobile, password, department, role, active) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (mobile) DO NOTHING",
-                u,
-            )
-        else:
-            db.execute(
-                "INSERT OR IGNORE INTO users (name, mobile, password, department, role, active) VALUES (?, ?, ?, ?, ?, ?)",
-                u,
-            )
 
     cnt = db.execute("SELECT COUNT(*) AS c FROM inventory").fetchone()
     count_val = cnt["c"] if USE_PG else cnt[0]
@@ -273,9 +259,15 @@ async def home(request: Request):
 
 
 @app.get("/static/jazan_health_logo.jpg")
+@app.get("/jazan_health_logo.jpg")
 @app.get("/jazan_health_logo.jpg.JPG")
 async def serve_logo():
-    for candidate in (LOGO_PATH, "static/jazan_health_logo.jpg", "jazan_health_logo.jpg"):
+    for candidate in (
+        LOGO_PATH,
+        "static/jazan_health_logo.jpg",
+        "jazan_health_logo.jpg.JPG",
+        "jazan_health_logo.jpg.jpg",
+    ):
         if os.path.exists(candidate):
             return FileResponse(candidate, media_type="image/jpeg")
     return Response(status_code=404)
