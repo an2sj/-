@@ -41,19 +41,15 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="langToggle" onclick="toggleLang()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
-          EN
-        </button>
-        <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
-          ليلي
-        </button>
+        <button id="langToggle" onclick="toggleLang()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">EN</button>
+        <button id="themeToggle" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">ليلي</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
 
-    <!-- User Banner (when logged in on staff portal) -->
+    <!-- User Banner -->
     <section id="userBanner" class="hidden rounded-2xl bg-gradient-to-l from-jhc to-primary text-white p-4 shadow">
       <div class="flex items-center justify-between gap-3">
         <div>
@@ -70,7 +66,7 @@
       </div>
     </section>
 
-    <!-- Dedicated Department QR Report / Work Order Page (/report or /order or ?report=1) -->
+    <!-- Dedicated Department QR Report Page -->
     <section id="nurseSection" class="hidden space-y-4">
       <div id="nurseNotice" class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
         بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.
@@ -121,7 +117,7 @@
           <label id="lblNotes" class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">ملاحظات إضافية (اختياري)</label>
           <textarea id="reqNotes" rows="2" placeholder="ملاحظات إضافية (اختياري)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2.5 text-sm"></textarea>
         </div>
-        <button id="submitReqBtn" onclick="submitRequest('nurse')" class="w-full py-3 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
+        <button id="submitReqBtn" onclick="submitRequest('nurse')" class="w-full py-3 rounded-xl bg-jhc hover:bg-jhcLight disabled:opacity-60 text-white font-bold text-sm">إرسال الطلب</button>
         <div id="reqMsg" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400"></div>
       </div>
 
@@ -134,7 +130,7 @@
       </div>
     </section>
 
-    <!-- Staff Login View (Main Portal /) -->
+    <!-- Login Section -->
     <section id="loginSection" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h2 id="loginHeading" class="font-bold text-base">دخول الكادر (مدير / مهندس / مشرف / فني)</h2>
@@ -186,8 +182,23 @@
       </div>
 
       <!-- Tab: Inventory -->
-      <div id="tabInventoryPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-        <h3 id="invHeading" class="font-bold text-base">مخزون الأسطوانات</h3>
+      <div id="tabInventoryPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="invHeading" class="font-bold text-base">مخزون الأسطوانات</h3>
+          <span id="invMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></span>
+        </div>
+
+        <div id="invAddBox" class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 space-y-2.5">
+          <div class="text-xs font-bold text-jhc dark:text-emerald-400">إضافة صنف / أسطوانات جديدة</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="invGas" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select>
+            <select id="invSize" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"></select>
+            <input id="invFull" type="number" min="0" value="0" placeholder="ممتلئة" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+            <input id="invEmpty" type="number" min="0" value="0" placeholder="فارغة" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" />
+          </div>
+          <button onclick="createInventoryItem()" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight text-white text-xs font-bold">+ إضافة للمخزون</button>
+        </div>
+
         <div id="inventoryList" class="space-y-2.5"></div>
       </div>
 
@@ -246,7 +257,7 @@
         </div>
       </div>
       <textarea id="mNotes" rows="2" placeholder="ملاحظات إضافية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm"></textarea>
-      <button id="mSubmitBtn" onclick="submitRequest('staff')" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight text-white font-bold text-sm">إرسال الطلب</button>
+      <button id="mSubmitBtn" onclick="submitRequest('staff')" class="w-full py-2.5 rounded-xl bg-jhc hover:bg-jhcLight disabled:opacity-60 text-white font-bold text-sm">إرسال الطلب</button>
       <div id="mMsg" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400"></div>
     </div>
   </div>
@@ -271,7 +282,7 @@
     </div>
   </div>
 
-  <!-- Bottom Nav (Only shown for logged-in staff) -->
+  <!-- Bottom Nav -->
   <nav id="staffNav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
     <div class="max-w-3xl mx-auto grid grid-cols-3 text-center">
       <button id="navReq" onclick="switchStaffTab('requests')" class="py-3 text-xs font-bold text-jhc dark:text-emerald-400">الطلبات</button>
@@ -281,10 +292,13 @@
   </nav>
 
   <script>
+    const SUPER_ADMIN_MOBILES = new Set(['0509689622', '0538148424', '0542529027']);
     let currentUser = null;
     let technicians = [];
     let currentFilter = '';
     let currentLang = localStorage.getItem('mgms_lang') || 'ar';
+    let submittingRequest = false;
+    let pendingIdempotencyKey = null;
 
     const GAS_OPTIONS = [
       { value: 'أكسجين طبي (O₂)', ar: 'أكسجين طبي (O₂)', en: 'Medical Oxygen (O₂)' },
@@ -293,158 +307,24 @@
       { value: 'نيتروجين (N₂)', ar: 'نيتروجين (N₂)', en: 'Nitrogen (N₂)' },
       { value: 'أكسيد النيتروز (N₂O)', ar: 'أكسيد النيتروز (N₂O)', en: 'Nitrous Oxide (N₂O)' }
     ];
-
     const SIZE_OPTIONS = [
       { value: 'كبيرة (J / 50L)', ar: 'كبيرة (J / 50L)', en: 'Large (J / 50L)' },
       { value: 'متوسطة (E / 10L)', ar: 'متوسطة (E / 10L)', en: 'Medium (E / 10L)' },
       { value: 'صغيرة / محمولة (D)', ar: 'صغيرة / محمولة (D)', en: 'Small / Portable (D)' }
     ];
-
     const PRIORITY_OPTIONS = [
       { value: 'عادي', ar: 'عادي', en: 'Normal' },
       { value: 'عاجل', ar: 'عاجل', en: 'Urgent' }
     ];
 
-    const I18N = {
-      ar: {
-        hospital: 'مستشفى الأمير محمد بن ناصر',
-        title: 'تجمع جازان الصحي',
-        sub: 'قسم الميكانيكا - الغازات الطبية (MGMS)',
-        langBtn: 'EN',
-        notice: 'بوابة تقديم بلاغات الأكسجين والغازات الطبية للأقسام والتمريض — الحقول المعلّمة بـ <span class="text-red-600 font-bold">*</span> إلزامية.',
-        tabCreate: 'تقديم طلب',
-        tabTrack: 'متابعة الطلب',
-        formHeading: 'طلب غازات طبية',
-        lblDept: 'القسم <span class="text-red-500">*</span>',
-        lblLoc: 'الموقع / الغرفة <span class="text-red-500">*</span>',
-        lblGas: 'نوع الغاز',
-        lblSize: 'حجم الأسطوانة',
-        lblQty: 'الكمية',
-        lblPriority: 'الأولوية',
-        lblName: 'اسم الطالب <span class="text-red-500">*</span>',
-        lblMobile: 'رقم الجوال أو التحويلة <span class="text-red-500">*</span>',
-        lblNotes: 'ملاحظات إضافية (اختياري)',
-        phDept: 'مثال: العمليات OR',
-        phLoc: 'الموقع / الغرفة',
-        phName: 'اسم الطالب *',
-        phMobile: 'رقم الجوال أو التحويلة *',
-        phNotes: 'ملاحظات إضافية (اختياري)',
-        phTrack: 'أدخل رقم الجوال أو التحويلة لمتابعة طلباتك',
-        submitReqBtn: 'إرسال الطلب',
-        trackSearchBtn: 'بحث',
-        loginHeading: 'دخول الكادر (مدير / مهندس / مشرف / فني)',
-        regToggleBtn: 'طلب تسجيل حساب',
-        phLoginMobile: 'رقم الجوال',
-        phLoginPass: 'كلمة المرور',
-        loginBtn: 'تسجيل الدخول',
-        regHint: 'سيبقى الحساب غير مفعل حتى يفعّله مدير النظام ويحدد دوره.',
-        phRegName: 'الاسم الكامل *',
-        phRegMobile: 'رقم الجوال *',
-        phRegDept: 'القسم',
-        phRegPass: 'كلمة المرور',
-        regSubmitBtn: 'إرسال طلب التفعيل',
-        logoutBtn: 'تسجيل الخروج',
-        staffNewReqBtn: '+ طلب جديد',
-        qrModalBtn: 'باركود الأقسام',
-        exportBtn: 'تصدير Excel',
-        cntNew: 'جديد / موجّه',
-        cntProg: 'قيد التنفيذ',
-        cntDone: 'مكتمل',
-        invHeading: 'مخزون الأسطوانات',
-        addUserHeading: 'إضافة وتفعيل مستخدم جديد',
-        phNewUserName: 'اسم الموظف *',
-        phNewUserMobile: 'رقم الجوال *',
-        phNewUserPass: 'كلمة المرور (الافتراضي 123456)',
-        phNewUserDept: 'القسم',
-        addUserBtn: 'إضافة وتفعيل',
-        modalReqTitle: 'رفع طلب غازات طبية (كادر)',
-        closeBtn: 'إغلاق',
-        navReq: 'الطلبات',
-        navInv: 'المخزون',
-        navUsers: 'المستخدمون',
-        qrTitle: 'باركود طلبات الأكسجين والأقسام',
-        qrDesc: 'امسح الباركود أو اضغط «فتح النموذج» لفتح صفحة البلاغات مباشرة.',
-        qrCopyBtn: 'نسخ الرابط',
-        qrOpenLink: 'فتح النموذج',
-        selfBadge: 'حسابك الحالي',
-        active: 'مفعل',
-        disabled: 'معطل'
-      },
-      en: {
-        hospital: 'Prince Mohammed bin Nasser Hospital',
-        title: 'Jazan Health Cluster',
-        sub: 'Mechanical Dept. - Medical Gases (MGMS)',
-        langBtn: 'عربي',
-        notice: 'Department & Nursing Medical Gas Portal — Fields marked with <span class="text-red-600 font-bold">*</span> are required.',
-        tabCreate: 'New Request',
-        tabTrack: 'Track Request',
-        formHeading: 'Medical Gas Request',
-        lblDept: 'Department <span class="text-red-500">*</span>',
-        lblLoc: 'Location / Room <span class="text-red-500">*</span>',
-        lblGas: 'Gas Type',
-        lblSize: 'Cylinder Size',
-        lblQty: 'Quantity',
-        lblPriority: 'Priority',
-        lblName: 'Requester Name <span class="text-red-500">*</span>',
-        lblMobile: 'Mobile or Extension <span class="text-red-500">*</span>',
-        lblNotes: 'Additional Notes (Optional)',
-        phDept: 'e.g. Operating Room (OR)',
-        phLoc: 'Location / Room',
-        phName: 'Requester Name *',
-        phMobile: 'Mobile or Extension *',
-        phNotes: 'Additional notes (optional)',
-        phTrack: 'Enter mobile or extension to track requests',
-        submitReqBtn: 'Submit Request',
-        trackSearchBtn: 'Search',
-        loginHeading: 'Staff Login (Admin / Engineer / Supervisor / Tech)',
-        regToggleBtn: 'Request Account',
-        phLoginMobile: 'Mobile Number',
-        phLoginPass: 'Password',
-        loginBtn: 'Sign In',
-        regHint: 'Account stays inactive until approved and assigned a role by the admin.',
-        phRegName: 'Full Name *',
-        phRegMobile: 'Mobile Number *',
-        phRegDept: 'Department',
-        phRegPass: 'Password',
-        regSubmitBtn: 'Submit Registration',
-        logoutBtn: 'Sign Out',
-        staffNewReqBtn: '+ New Request',
-        qrModalBtn: 'Dept QR Code',
-        exportBtn: 'Export Excel',
-        cntNew: 'New / Assigned',
-        cntProg: 'In Progress',
-        cntDone: 'Completed',
-        invHeading: 'Cylinder Inventory',
-        addUserHeading: 'Add & Activate User',
-        phNewUserName: 'Employee Name *',
-        phNewUserMobile: 'Mobile Number *',
-        phNewUserPass: 'Password (default 123456)',
-        phNewUserDept: 'Department',
-        addUserBtn: 'Add & Activate',
-        modalReqTitle: 'Create Medical Gas Request (Staff)',
-        closeBtn: 'Close',
-        navReq: 'Requests',
-        navInv: 'Inventory',
-        navUsers: 'Users',
-        qrTitle: 'Oxygen & Department QR Code',
-        qrDesc: 'Scan the QR code or click "Open Form" to open the request page directly.',
-        qrCopyBtn: 'Copy Link',
-        qrOpenLink: 'Open Form',
-        selfBadge: 'Current Account',
-        active: 'Active',
-        disabled: 'Disabled'
-      }
-    };
+    function isSuperAdmin(user) {
+      if (!user) return false;
+      const mobile = String(user.mobile || '').trim();
+      return SUPER_ADMIN_MOBILES.has(mobile) && ['admin', 'engineer'].includes(user.role);
+    }
 
-    function getRoleLabel(role) {
-      const map = {
-        admin: currentLang === 'en' ? 'System Admin' : 'مدير النظام',
-        engineer: currentLang === 'en' ? 'Medical Gas Engineer' : 'مهندس الغازات الطبية',
-        supervisor: currentLang === 'en' ? 'Supervisor' : 'مشرف الغازات الطبية',
-        technician: currentLang === 'en' ? 'Technician' : 'فني غازات طبية',
-        nurse: currentLang === 'en' ? 'Nurse / Requester' : 'ممرض / طالب خدمة'
-      };
-      return map[role] || role;
+    function makeIdempotencyKey() {
+      return (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
     }
 
     function populateSelect(id, options) {
@@ -460,120 +340,28 @@
       localStorage.setItem('mgms_lang', currentLang);
       document.documentElement.lang = currentLang;
       document.documentElement.dir = currentLang === 'en' ? 'ltr' : 'rtl';
-      const t = I18N[currentLang];
-
-      document.getElementById('hdrHospital').textContent = t.hospital;
-      document.getElementById('hdrTitle').textContent = t.title;
-      document.getElementById('hdrSub').textContent = t.sub;
-      document.getElementById('langToggle').textContent = t.langBtn;
-      document.getElementById('nurseNotice').innerHTML = t.notice;
-      document.getElementById('tabCreate').textContent = t.tabCreate;
-      document.getElementById('tabTrack').textContent = t.tabTrack;
-      document.getElementById('formHeading').textContent = t.formHeading;
-      document.getElementById('lblDept').innerHTML = t.lblDept;
-      document.getElementById('lblLoc').innerHTML = t.lblLoc;
-      document.getElementById('lblGas').textContent = t.lblGas;
-      document.getElementById('lblSize').textContent = t.lblSize;
-      document.getElementById('lblQty').textContent = t.lblQty;
-      document.getElementById('lblPriority').textContent = t.lblPriority;
-      document.getElementById('lblName').innerHTML = t.lblName;
-      document.getElementById('lblMobile').innerHTML = t.lblMobile;
-      document.getElementById('lblNotes').textContent = t.lblNotes;
-
-      document.getElementById('reqDept').placeholder = t.phDept;
-      document.getElementById('reqLocation').placeholder = t.phLoc;
-      document.getElementById('reqName').placeholder = t.phName;
-      document.getElementById('reqMobile').placeholder = t.phMobile;
-      document.getElementById('reqNotes').placeholder = t.phNotes;
-      document.getElementById('trackMobile').placeholder = t.phTrack;
-
-      document.getElementById('submitReqBtn').textContent = t.submitReqBtn;
-      document.getElementById('trackSearchBtn').textContent = t.trackSearchBtn;
-      document.getElementById('loginHeading').textContent = t.loginHeading;
-      document.getElementById('regToggleBtn').textContent = t.regToggleBtn;
-      document.getElementById('loginMobile').placeholder = t.phLoginMobile;
-      document.getElementById('loginPassword').placeholder = t.phLoginPass;
-      document.getElementById('loginBtn').textContent = t.loginBtn;
-      document.getElementById('regHint').textContent = t.regHint;
-      document.getElementById('regName').placeholder = t.phRegName;
-      document.getElementById('regMobile').placeholder = t.phRegMobile;
-      document.getElementById('regDept').placeholder = t.phRegDept;
-      document.getElementById('regPass').placeholder = t.phRegPass;
-      document.getElementById('regSubmitBtn').textContent = t.regSubmitBtn;
-
-      document.getElementById('logoutBtn').textContent = t.logoutBtn;
-      document.getElementById('staffNewReqBtn').textContent = t.staffNewReqBtn;
-      document.getElementById('qrModalBtn').textContent = t.qrModalBtn;
-      document.getElementById('exportBtn').textContent = t.exportBtn;
-      document.getElementById('lblCntNew').textContent = t.cntNew;
-      document.getElementById('lblCntProg').textContent = t.cntProg;
-      document.getElementById('lblCntDone').textContent = t.cntDone;
-      document.getElementById('invHeading').textContent = t.invHeading;
-      document.getElementById('addUserHeading').textContent = t.addUserHeading;
-      document.getElementById('newUserName').placeholder = t.phNewUserName;
-      document.getElementById('newUserMobile').placeholder = t.phNewUserMobile;
-      document.getElementById('newUserPass').placeholder = t.phNewUserPass;
-      document.getElementById('newUserDept').placeholder = t.phNewUserDept;
-      document.getElementById('addUserBtn').textContent = t.addUserBtn;
-
-      document.getElementById('modalReqTitle').textContent = t.modalReqTitle;
-      document.getElementById('modalCloseBtn').textContent = t.closeBtn;
-      document.getElementById('mLblDept').innerHTML = t.lblDept;
-      document.getElementById('mLblLoc').innerHTML = t.lblLoc;
-      document.getElementById('mLblName').innerHTML = t.lblName;
-      document.getElementById('mLblMobile').innerHTML = t.lblMobile;
-      document.getElementById('mDept').placeholder = t.phDept;
-      document.getElementById('mLocation').placeholder = t.phLoc;
-      document.getElementById('mName').placeholder = t.phName;
-      document.getElementById('mMobile').placeholder = t.phMobile;
-      document.getElementById('mNotes').placeholder = t.phNotes;
-      document.getElementById('mSubmitBtn').textContent = t.submitReqBtn;
-
-      document.getElementById('navReq').textContent = t.navReq;
-      document.getElementById('navInv').textContent = t.navInv;
-      document.getElementById('navUsers').textContent = t.navUsers;
-      document.getElementById('qrTitle').textContent = t.qrTitle;
-      document.getElementById('qrDesc').textContent = t.qrDesc;
-      document.getElementById('qrCloseBtn').textContent = t.closeBtn;
-      document.getElementById('qrCopyBtn').textContent = t.qrCopyBtn;
-      document.getElementById('qrOpenLink').textContent = t.qrOpenLink;
-
       populateSelect('reqGas', GAS_OPTIONS);
       populateSelect('reqSize', SIZE_OPTIONS);
       populateSelect('reqPriority', PRIORITY_OPTIONS);
       populateSelect('mGas', GAS_OPTIONS);
       populateSelect('mSize', SIZE_OPTIONS);
       populateSelect('mPriority', PRIORITY_OPTIONS);
+      populateSelect('invGas', GAS_OPTIONS);
+      populateSelect('invSize', SIZE_OPTIONS);
       updateThemeBtnLabel();
     }
-
-    function toggleLang() {
-      applyLang(currentLang === 'ar' ? 'en' : 'ar');
-      renderLayout();
-    }
-
+    function toggleLang() { applyLang(currentLang === 'ar' ? 'en' : 'ar'); renderLayout(); }
     function isReportMode() {
       const params = new URLSearchParams(window.location.search);
       return params.get('report') === '1' || window.location.pathname.endsWith('/report') || window.location.pathname.endsWith('/order') || window.location.hash === '#report';
     }
-
-    function getReportUrl() {
-      return `${window.location.origin}/report`;
-    }
-
+    function getReportUrl() { return `${window.location.origin}/report`; }
     function updateThemeBtnLabel() {
       const dark = document.documentElement.classList.contains('dark');
       document.getElementById('themeToggle').textContent = currentLang === 'en' ? (dark ? 'Light' : 'Dark') : (dark ? 'نهاري' : 'ليلي');
     }
-
-    function applyTheme(dark) {
-      document.documentElement.classList.toggle('dark', dark);
-      localStorage.setItem('mgms_theme', dark ? 'dark' : 'light');
-      updateThemeBtnLabel();
-    }
-    function toggleTheme() {
-      applyTheme(!document.documentElement.classList.contains('dark'));
-    }
+    function applyTheme(dark) { document.documentElement.classList.toggle('dark', dark); localStorage.setItem('mgms_theme', dark ? 'dark' : 'light'); updateThemeBtnLabel(); }
+    function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
     applyTheme(localStorage.getItem('mgms_theme') === 'dark');
     applyLang(currentLang);
 
@@ -585,62 +373,38 @@
       document.getElementById('tabTrack').className = `py-2.5 rounded-xl text-sm font-bold ${!isCreate ? 'bg-jhc text-white' : 'text-slate-600 dark:text-slate-300'}`;
       if (!isCreate) loadTrackedRequests();
     }
-
-    function toggleRegisterBox() {
-      document.getElementById('registerBox').classList.toggle('hidden');
-    }
-
+    function toggleRegisterBox() { document.getElementById('registerBox').classList.toggle('hidden'); }
     function openStaffRequestModal() {
       if (currentUser) {
         document.getElementById('mName').value = currentUser.name || '';
         document.getElementById('mMobile').value = currentUser.mobile || '';
       }
+      pendingIdempotencyKey = makeIdempotencyKey();
       document.getElementById('mMsg').textContent = '';
       document.getElementById('staffReqModal').classList.remove('hidden');
     }
-
-    function closeStaffRequestModal() {
-      document.getElementById('staffReqModal').classList.add('hidden');
-    }
-
+    function closeStaffRequestModal() { document.getElementById('staffReqModal').classList.add('hidden'); }
     function renderQrIntoBox(box, url) {
       box.innerHTML = '';
-      try {
-        if (window.QRCode) {
-          new QRCode(box, { text: url, width: 180, height: 180 });
-          return;
-        }
-      } catch (e) {}
+      try { if (window.QRCode) { new QRCode(box, { text: url, width: 180, height: 180 }); return; } } catch (e) {}
       const img = document.createElement('img');
       img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
-      img.alt = 'QR Code';
       img.className = 'w-[180px] h-[180px]';
       box.appendChild(img);
     }
-
     function openQrModal() {
       const url = getReportUrl();
       document.getElementById('qrUrlInput').value = url;
-      const openLink = document.getElementById('qrOpenLink');
-      openLink.href = url;
+      document.getElementById('qrOpenLink').href = url;
       document.getElementById('qrCopyMsg').textContent = '';
-      const box = document.getElementById('qrCanvas');
-      renderQrIntoBox(box, url);
+      renderQrIntoBox(document.getElementById('qrCanvas'), url);
       document.getElementById('qrModal').classList.remove('hidden');
     }
-
-    function closeQrModal() {
-      document.getElementById('qrModal').classList.add('hidden');
-    }
-
+    function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
     async function copyQrUrl() {
       const url = document.getElementById('qrUrlInput').value;
-      try {
-        await navigator.clipboard.writeText(url);
-        document.getElementById('qrCopyMsg').textContent = currentLang === 'en' ? 'Link copied' : 'تم نسخ الرابط';
-      } catch {
-        document.getElementById('qrCopyMsg').textContent = currentLang === 'en' ? 'Copy manually' : 'انسخ الرابط يدوياً';
-      }
+      try { await navigator.clipboard.writeText(url); document.getElementById('qrCopyMsg').textContent = 'تم نسخ الرابط'; }
+      catch { document.getElementById('qrCopyMsg').textContent = 'انسخ الرابط يدوياً'; }
     }
 
     async function checkAuth() {
@@ -653,7 +417,6 @@
     function renderLayout() {
       const reportMode = isReportMode();
       const isStaff = currentUser && currentUser.role !== 'nurse';
-
       document.getElementById('nurseSection').classList.toggle('hidden', !reportMode);
       document.getElementById('loginSection').classList.toggle('hidden', reportMode || !!currentUser);
       document.getElementById('userBanner').classList.toggle('hidden', reportMode || !currentUser);
@@ -661,20 +424,22 @@
       document.getElementById('staffNav').classList.toggle('hidden', reportMode || !isStaff);
 
       if (reportMode) {
+        if (!pendingIdempotencyKey) pendingIdempotencyKey = makeIdempotencyKey();
         switchNurseTab('create');
         return;
       }
 
       if (currentUser) {
-        document.getElementById('bannerRole').textContent = getRoleLabel(currentUser.role);
+        const superAdmin = isSuperAdmin(currentUser);
+        document.getElementById('bannerRole').textContent = superAdmin ? 'صلاحية إدارة عليا (Super Admin)' : currentUser.role;
         document.getElementById('bannerName').textContent = currentUser.name;
         document.getElementById('bannerDept').textContent = currentUser.department;
 
-        const canManage = ['admin', 'engineer', 'supervisor'].includes(currentUser.role);
-        document.getElementById('exportBtn').classList.toggle('hidden', !canManage);
-        document.getElementById('navInv').classList.toggle('hidden', !canManage);
-        document.getElementById('navUsers').classList.toggle('hidden', !canManage);
-        document.getElementById('addUserBox').classList.toggle('hidden', !['admin', 'engineer'].includes(currentUser.role));
+        document.getElementById('exportBtn').classList.toggle('hidden', !superAdmin);
+        document.getElementById('navInv').classList.toggle('hidden', !superAdmin);
+        document.getElementById('navUsers').classList.toggle('hidden', !superAdmin);
+        document.getElementById('addUserBox').classList.toggle('hidden', !superAdmin);
+        document.getElementById('invAddBox').classList.toggle('hidden', !superAdmin);
 
         switchStaffTab('requests');
       }
@@ -684,15 +449,11 @@
       const mobile = document.getElementById('loginMobile').value.trim();
       const password = document.getElementById('loginPassword').value;
       const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mobile, password })
       });
       const data = await res.json();
-      if (!data.ok) {
-        document.getElementById('loginMsg').textContent = data.error || (currentLang === 'en' ? 'Login failed' : 'تعذر الدخول');
-        return;
-      }
+      if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'تعذر الدخول'; return; }
       document.getElementById('loginMsg').textContent = '';
       currentUser = data.user;
       renderLayout();
@@ -702,32 +463,18 @@
       const name = document.getElementById('regName').value.trim();
       const mobile = document.getElementById('regMobile').value.trim();
       const regMsg = document.getElementById('regMsg');
-      if (!name || !mobile) {
-        regMsg.className = 'text-xs font-semibold text-red-600 dark:text-red-400';
-        regMsg.textContent = currentLang === 'en' ? 'Name (*) and mobile (*) are required.' : 'الاسم (*) ورقم الجوال (*) مطلوبان.';
-        return;
-      }
+      if (!name || !mobile) { regMsg.textContent = 'الاسم (*) ورقم الجوال (*) مطلوبان.'; return; }
       const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          mobile,
-          department: document.getElementById('regDept').value.trim(),
-          password: document.getElementById('regPass').value || '123456'
-        })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, mobile, department: document.getElementById('regDept').value.trim(), password: document.getElementById('regPass').value || '123456' })
       });
       const data = await res.json();
-      regMsg.className = `text-xs font-semibold ${data.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`;
       regMsg.textContent = data.message || data.error;
     }
 
     async function logout() {
       await fetch('/api/logout', { method: 'POST' });
-      currentUser = null;
-      closeStaffRequestModal();
-      closeQrModal();
-      renderLayout();
+      currentUser = null; closeStaffRequestModal(); closeQrModal(); renderLayout();
     }
 
     function markFieldError(el, isError) {
@@ -738,7 +485,9 @@
     }
 
     async function submitRequest(source) {
+      if (submittingRequest) return;
       const isModal = source === 'staff';
+      const btn = document.getElementById(isModal ? 'mSubmitBtn' : 'submitReqBtn');
       const deptEl = document.getElementById(isModal ? 'mDept' : 'reqDept');
       const locEl = document.getElementById(isModal ? 'mLocation' : 'reqLocation');
       const nameEl = document.getElementById(isModal ? 'mName' : 'reqName');
@@ -746,83 +495,79 @@
       const msgEl = document.getElementById(isModal ? 'mMsg' : 'reqMsg');
 
       [deptEl, locEl, nameEl, mobileEl].forEach(el => markFieldError(el, false));
-
       const name = nameEl.value.trim();
       const mobile = mobileEl.value.trim();
       const department = deptEl.value.trim();
       const location = locEl.value.trim();
 
       if (!name || !mobile || !department || !location) {
-        markFieldError(nameEl, !name);
-        markFieldError(mobileEl, !mobile);
-        markFieldError(deptEl, !department);
-        markFieldError(locEl, !location);
-        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
-        msgEl.textContent = currentLang === 'en'
-          ? 'Please fill all required (*) fields: Department, Location, Name, Mobile/Extension.'
-          : 'يرجى تعبئة الحقول الإلزامية (*): القسم، الموقع، الاسم، ورقم الجوال أو التحويلة.';
-        (!name ? nameEl : !mobile ? mobileEl : !department ? deptEl : locEl).focus();
+        markFieldError(nameEl, !name); markFieldError(mobileEl, !mobile); markFieldError(deptEl, !department); markFieldError(locEl, !location);
+        msgEl.textContent = 'يرجى تعبئة الحقول الإلزامية (*).';
         return;
       }
 
-      const payload = {
-        department,
-        location,
-        gas_name: document.getElementById(isModal ? 'mGas' : 'reqGas').value,
-        cylinder_size: document.getElementById(isModal ? 'mSize' : 'reqSize').value,
-        quantity: Number(document.getElementById(isModal ? 'mQty' : 'reqQty').value || 1),
-        priority: document.getElementById(isModal ? 'mPriority' : 'reqPriority').value,
-        requester_name: name,
-        requester_mobile: mobile,
-        notes: document.getElementById(isModal ? 'mNotes' : 'reqNotes').value.trim()
-      };
-      const res = await fetch('/api/requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        msgEl.className = 'text-sm font-semibold text-red-600 dark:text-red-400';
-        msgEl.textContent = data.error;
-        return;
-      }
-      msgEl.className = 'text-sm font-semibold text-emerald-600 dark:text-emerald-400';
-      msgEl.textContent = currentLang === 'en'
-        ? `Request submitted — Code: ${data.request_code}`
-        : `تم إرسال الطلب بنجاح — الكود: ${data.request_code}`;
-      if (isModal) {
-        locEl.value = '';
-        document.getElementById('mNotes').value = '';
-        loadStaffRequests();
-        setTimeout(closeStaffRequestModal, 900);
-      } else {
-        document.getElementById('trackMobile').value = payload.requester_mobile;
+      if (!pendingIdempotencyKey) pendingIdempotencyKey = makeIdempotencyKey();
+      submittingRequest = true;
+      btn.disabled = true;
+      const originalBtnText = btn.textContent;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        const payload = {
+          department, location,
+          gas_name: document.getElementById(isModal ? 'mGas' : 'reqGas').value,
+          cylinder_size: document.getElementById(isModal ? 'mSize' : 'reqSize').value,
+          quantity: Number(document.getElementById(isModal ? 'mQty' : 'reqQty').value || 1),
+          priority: document.getElementById(isModal ? 'mPriority' : 'reqPriority').value,
+          requester_name: name, requester_mobile: mobile,
+          notes: document.getElementById(isModal ? 'mNotes' : 'reqNotes').value.trim(),
+          idempotency_key: pendingIdempotencyKey
+        };
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': pendingIdempotencyKey },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          msgEl.textContent = data.error || 'تعذر الإرسال';
+          btn.disabled = false;
+          btn.textContent = originalBtnText;
+          submittingRequest = false;
+          return;
+        }
+        msgEl.textContent = `تم إرسال الطلب بنجاح — الكود: ${data.request_code}`;
+        pendingIdempotencyKey = makeIdempotencyKey();
+        if (isModal) {
+          locEl.value = ''; document.getElementById('mNotes').value = '';
+          loadStaffRequests();
+          setTimeout(() => { btn.disabled = false; btn.textContent = originalBtnText; closeStaffRequestModal(); }, 900);
+        } else {
+          document.getElementById('trackMobile').value = payload.requester_mobile;
+          btn.textContent = 'تم الإرسال';
+        }
+      } catch (e) {
+        msgEl.textContent = 'خطأ في الاتصال بالخادم';
+        btn.disabled = false;
+        btn.textContent = originalBtnText;
+      } finally {
+        submittingRequest = false;
       }
     }
 
     async function loadTrackedRequests() {
       const mobile = document.getElementById('trackMobile').value.trim();
-      const url = mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests';
-      const res = await fetch(url);
+      const res = await fetch(mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests');
       const data = await res.json();
       const box = document.getElementById('trackList');
       const list = data.requests || [];
-      if (!list.length) {
-        box.innerHTML = `<div class="text-sm text-slate-500">${currentLang === 'en' ? 'No matching requests.' : 'لا توجد طلبات مطابقة.'}</div>`;
-        return;
-      }
-      box.innerHTML = list.map(r => `
+      box.innerHTML = list.length ? list.map(r => `
         <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1">
-          <div class="flex justify-between text-xs font-bold">
-            <span>${r.request_code}</span>
-            <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${r.status}</span>
-          </div>
+          <div class="flex justify-between text-xs font-bold"><span>${r.request_code}</span><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${r.status}</span></div>
           <div class="font-bold text-sm">${r.gas_name} × ${r.quantity}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">${r.department} — ${r.location}</div>
-          ${r.assigned_to ? `<div class="text-xs text-emerald-600 dark:text-emerald-400">${currentLang === 'en' ? 'Tech' : 'الفني'}: ${r.assigned_to}</div>` : ''}
+          <div class="text-xs text-slate-500">${r.department} — ${r.location}</div>
         </div>
-      `).join('');
+      `).join('') : '<div class="text-sm text-slate-500">لا توجد طلبات مطابقة.</div>';
     }
 
     function switchStaffTab(tab) {
@@ -833,58 +578,42 @@
       if (tab === 'inventory') loadInventory();
       if (tab === 'users') loadUsers();
     }
-
-    function setFilter(status) {
-      currentFilter = status;
-      loadStaffRequests();
-    }
+    function setFilter(status) { currentFilter = status; loadStaffRequests(); }
 
     async function loadStaffRequests() {
-      const canAssign = ['admin', 'engineer', 'supervisor'].includes(currentUser.role);
-      if (canAssign) {
+      const superAdmin = isSuperAdmin(currentUser);
+      if (superAdmin) {
         const tr = await fetch('/api/technicians');
         const td = await tr.json();
         technicians = td.technicians || [];
       }
-      const url = currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests';
-      const res = await fetch(url);
+      const res = await fetch(currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests');
       const data = await res.json();
       const rows = data.requests || [];
-
       document.getElementById('cntNew').textContent = rows.filter(r => ['جديد', 'موجّه'].includes(r.status)).length;
       document.getElementById('cntProg').textContent = rows.filter(r => r.status === 'قيد التنفيذ').length;
       document.getElementById('cntDone').textContent = rows.filter(r => r.status === 'مكتمل').length;
 
       const box = document.getElementById('staffRequestsList');
-      if (!rows.length) {
-        box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500 border border-slate-200 dark:border-slate-800">${currentLang === 'en' ? 'No requests.' : 'لا توجد بلاغات حالياً.'}</div>`;
-        return;
-      }
-
-      box.innerHTML = rows.map(r => {
-        const assignSelect = canAssign && r.status !== 'مكتمل' && r.status !== 'ملغى' ? `
+      box.innerHTML = rows.length ? rows.map(r => {
+        const assignSelect = superAdmin && r.status !== 'مكتمل' && r.status !== 'ملغى' ? `
           <div class="flex gap-2 pt-2">
             <select id="assign_${r.id}" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs">
-              <option value="">${currentLang === 'en' ? 'Assign technician...' : 'توجيه إلى فني...'}</option>
-              ${technicians.map(t => `
-                <option value="${t.id}" ${r.assigned_tech_id === t.id ? 'selected' : ''}>
-                  ${t.name} (${t.availability} - ${t.active_load})
-                </option>
-              `).join('')}
+              <option value="">توجيه إلى فني...</option>
+              ${technicians.map(t => `<option value="${t.id}" ${r.assigned_tech_id === t.id ? 'selected' : ''}>${t.name} (${t.availability} - ${t.active_load})</option>`).join('')}
             </select>
-            <button onclick="assignTech(${r.id})" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Assign' : 'توجيه'}</button>
-          </div>
-        ` : '';
+            <button onclick="assignTech(${r.id})" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">توجيه</button>
+          </div>` : '';
 
         const actions = [];
         if (r.status === 'جديد' || r.status === 'موجّه') {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'accept')" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Accept' : 'قبول البلاغ'}</button>`);
+          actions.push(`<button onclick="updateStatus(${r.id}, 'accept')" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">تم الاستلام</button>`);
         }
         if (r.status === 'قيد التنفيذ') {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'complete')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">${currentLang === 'en' ? 'Complete' : 'تأكيد التسليم والإغلاق'}</button>`);
+          actions.push(`<button onclick="updateStatus(${r.id}, 'complete')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">تم الإنجاز</button>`);
         }
-        if (r.status !== 'مكتمل' && r.status !== 'ملغى' && canAssign) {
-          actions.push(`<button onclick="updateStatus(${r.id}, 'cancel')" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-bold">${currentLang === 'en' ? 'Cancel' : 'إلغاء'}</button>`);
+        if (r.status !== 'مكتمل' && r.status !== 'ملغى' && superAdmin) {
+          actions.push(`<button onclick="updateStatus(${r.id}, 'cancel')" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-600 text-xs font-bold">إلغاء</button>`);
         }
 
         return `
@@ -893,127 +622,151 @@
               <span class="font-bold">${r.request_code}</span>
               <div class="flex gap-1.5">
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">${r.status}</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-semibold">${r.priority}</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 font-semibold">${r.priority}</span>
               </div>
             </div>
             <div class="font-bold text-base">${r.gas_name} × ${r.quantity}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">${r.cylinder_size} | ${r.department} — ${r.location}</div>
-            <div class="text-xs">${currentLang === 'en' ? 'Requester' : 'الطالب'}: ${r.requester_name} (${r.requester_mobile})</div>
-            <div class="text-xs text-emerald-700 dark:text-emerald-400">${currentLang === 'en' ? 'Assigned' : 'الفني الموجه'}: ${r.assigned_to || (currentLang === 'en' ? 'Unassigned' : 'غير موجّه بعد')}</div>
+            <div class="text-xs text-slate-500">${r.cylinder_size} | ${r.department} — ${r.location}</div>
+            <div class="text-xs">الطالب: ${r.requester_name} (${r.requester_mobile})</div>
+            <div class="text-xs text-emerald-700 dark:text-emerald-400">الفني الموجه: ${r.assigned_to || 'غير موجّه بعد'}</div>
             ${assignSelect}
             ${actions.length ? `<div class="flex flex-wrap gap-2 pt-2">${actions.join('')}</div>` : ''}
-          </div>
-        `;
-      }).join('');
+          </div>`;
+      }).join('') : '<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500">لا توجد بلاغات حالياً.</div>';
     }
 
     async function assignTech(reqId) {
       const techId = document.getElementById(`assign_${reqId}`).value;
       if (!techId) return;
-      const res = await fetch(`/api/requests/${reqId}/assign`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tech_id: Number(techId) })
-      });
+      const res = await fetch(`/api/requests/${reqId}/assign`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tech_id: Number(techId) }) });
       const data = await res.json();
       if (!data.ok) return alert(data.error);
       loadStaffRequests();
     }
 
     async function updateStatus(reqId, action) {
-      const res = await fetch(`/api/requests/${reqId}/status`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action })
-      });
+      const res = await fetch(`/api/requests/${reqId}/status`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
       const data = await res.json();
       if (!data.ok) return alert(data.error);
       loadStaffRequests();
     }
 
     async function loadInventory() {
+      const superAdmin = isSuperAdmin(currentUser);
       const res = await fetch('/api/inventory');
       const data = await res.json();
       const box = document.getElementById('inventoryList');
-      box.innerHTML = (data.inventory || []).map(item => `
-        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm">${item.gas_name}</div>
-            <div class="text-xs text-slate-500 dark:text-slate-400">${item.cylinder_size}</div>
+      const items = data.inventory || [];
+      box.innerHTML = items.length ? items.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm">${item.gas_name}</div>
+              <div class="text-xs text-slate-500">${item.cylinder_size}</div>
+            </div>
+            <div class="text-xs font-bold text-left">
+              <div>ممتلئة: ${item.full_count}</div>
+              <div class="text-slate-500">فارغة: ${item.empty_count}</div>
+            </div>
           </div>
-          <div class="text-xs font-bold text-right">
-            <div>${currentLang === 'en' ? 'Full' : 'ممتلئة'}: ${item.full_count}</div>
-            <div class="text-slate-500">${currentLang === 'en' ? 'Empty' : 'فارغة'}: ${item.empty_count}</div>
-          </div>
+          ${superAdmin ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
+              <div class="flex items-center gap-1">
+                <button onclick="adjustInventory(${item.id}, 'full', -1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">-</button>
+                <input id="inv_full_${item.id}" type="number" min="0" value="${item.full_count}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1 text-xs text-center" />
+                <button onclick="adjustInventory(${item.id}, 'full', 1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">+</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="adjustInventory(${item.id}, 'empty', -1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">-</button>
+                <input id="inv_empty_${item.id}" type="number" min="0" value="${item.empty_count}" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1 text-xs text-center" />
+                <button onclick="adjustInventory(${item.id}, 'empty', 1)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">+</button>
+              </div>
+              <button onclick="saveInventoryItem(${item.id})" class="col-span-2 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">حفظ التعديل</button>
+            </div>` : ''}
         </div>
-      `).join('');
+      `).join('') : '<div class="text-sm text-slate-500">لا توجد أصناف في المخزون.</div>';
+    }
+
+    async function createInventoryItem() {
+      const payload = {
+        gas_name: document.getElementById('invGas').value,
+        cylinder_size: document.getElementById('invSize').value,
+        full_count: Number(document.getElementById('invFull').value || 0),
+        empty_count: Number(document.getElementById('invEmpty').value || 0)
+      };
+      const res = await fetch('/api/inventory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      document.getElementById('invMsg').textContent = data.ok ? 'تمت الإضافة' : (data.error || 'تعذر الإضافة');
+      if (data.ok) loadInventory();
+    }
+
+    async function adjustInventory(id, field, delta) {
+      const input = document.getElementById(`inv_${field}_${id}`);
+      const nextVal = Math.max(0, Number(input.value || 0) + delta);
+      input.value = nextVal;
+      await saveInventoryItem(id);
+    }
+
+    async function saveInventoryItem(id) {
+      const payload = {
+        full_count: Math.max(0, Number(document.getElementById(`inv_full_${id}`).value || 0)),
+        empty_count: Math.max(0, Number(document.getElementById(`inv_empty_${id}`).value || 0))
+      };
+      const res = await fetch(`/api/inventory/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      document.getElementById('invMsg').textContent = data.ok ? 'تم حفظ المخزون' : (data.error || 'تعذر التحديث');
+      if (data.ok) loadInventory();
     }
 
     async function loadUsers() {
       const res = await fetch('/api/users');
       const data = await res.json();
       const box = document.getElementById('usersList');
-      const canEditRole = ['admin', 'engineer'].includes(currentUser.role);
-      const t = I18N[currentLang];
+      const superAdmin = isSuperAdmin(currentUser);
       box.innerHTML = (data.users || []).map(u => {
-        const isSelf = u.id === currentUser.id;
+        const isLockedSuper = SUPER_ADMIN_MOBILES.has(String(u.mobile || '').trim()) || u.id === currentUser.id;
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="font-bold text-sm flex items-center gap-2">
                 <span>${u.name}</span>
-                ${isSelf ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">${t.selfBadge}</span>` : ''}
+                ${isLockedSuper ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">مقفل</span>' : ''}
               </div>
-              <div class="text-xs text-slate-500 dark:text-slate-400">${u.mobile} | ${u.department}</div>
+              <div class="text-xs text-slate-500">${u.mobile} | ${u.department}</div>
             </div>
             <div class="flex items-center gap-2">
-              ${canEditRole ? `
-                <select ${isSelf ? 'disabled' : ''} onchange="saveUserRole(${u.id}, this.value, ${u.active})" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
-                  <option value="admin" ${u.role==='admin'?'selected':''}>${currentLang === 'en' ? 'Admin' : 'مدير'}</option>
-                  <option value="engineer" ${u.role==='engineer'?'selected':''}>${currentLang === 'en' ? 'Engineer' : 'مهندس'}</option>
-                  <option value="supervisor" ${u.role==='supervisor'?'selected':''}>${currentLang === 'en' ? 'Supervisor' : 'مشرف'}</option>
-                  <option value="technician" ${u.role==='technician'?'selected':''}>${currentLang === 'en' ? 'Technician' : 'فني'}</option>
-                  <option value="nurse" ${u.role==='nurse'?'selected':''}>${currentLang === 'en' ? 'Nurse' : 'ممرض'}</option>
-                </select>
-              ` : `<span class="text-xs font-semibold">${getRoleLabel(u.role)}</span>`}
-              <button ${isSelf ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isSelf ? 'opacity-50 cursor-not-allowed' : ''}">
-                ${u.active ? t.active : t.disabled}
+              ${superAdmin ? `
+                <select ${isLockedSuper ? 'disabled' : ''} onchange="saveUserRole(${u.id}, this.value, ${u.active})" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs ${isLockedSuper ? 'opacity-50 cursor-not-allowed' : ''}">
+                  <option value="admin" ${u.role==='admin'?'selected':''}>مدير</option>
+                  <option value="engineer" ${u.role==='engineer'?'selected':''}>مهندس</option>
+                  <option value="supervisor" ${u.role==='supervisor'?'selected':''}>مشرف</option>
+                  <option value="technician" ${u.role==='technician'?'selected':''}>فني</option>
+                  <option value="nurse" ${u.role==='nurse'?'selected':''}>ممرض</option>
+                </select>` : `<span class="text-xs font-semibold">${u.role}</span>`}
+              <button ${isLockedSuper ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isLockedSuper ? 'opacity-50 cursor-not-allowed' : ''}">
+                ${u.active ? 'مفعل' : 'معطل'}
               </button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
     async function addUser() {
       const name = document.getElementById('newUserName').value.trim();
       const mobile = document.getElementById('newUserMobile').value.trim();
-      if (!name || !mobile) return alert(currentLang === 'en' ? 'Name and mobile are required' : 'الاسم ورقم الجوال مطلوبان');
+      if (!name || !mobile) return alert('الاسم ورقم الجوال مطلوبان');
       const res = await fetch('/api/users/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          mobile,
-          password: document.getElementById('newUserPass').value.trim() || '123456',
-          role: document.getElementById('newUserRole').value,
-          department: document.getElementById('newUserDept').value.trim(),
-          active: true
-        })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, mobile, password: document.getElementById('newUserPass').value.trim() || '123456', role: document.getElementById('newUserRole').value, department: document.getElementById('newUserDept').value.trim(), active: true })
       });
       const data = await res.json();
       if (!data.ok) return alert(data.error);
-      document.getElementById('newUserName').value = '';
-      document.getElementById('newUserMobile').value = '';
+      document.getElementById('newUserName').value = ''; document.getElementById('newUserMobile').value = '';
       loadUsers();
     }
 
     async function saveUserRole(uid, role, active) {
-      const res = await fetch(`/api/users/${uid}/update`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, active: !!active })
-      });
+      const res = await fetch(`/api/users/${uid}/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, active: !!active }) });
       const data = await res.json();
       if (!data.ok) alert(data.error || 'تعذر تحديث الدور');
       loadUsers();
