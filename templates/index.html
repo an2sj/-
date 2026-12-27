@@ -1,3 +1,4 @@
+أبشر، هذا ملف index.html كامل بعد تعديل login() وcheckAuth() (إرسال الكوكي بـ credentials: 'include' وتشغيل الرنة بعد نجاح الدخول فقط)، مع الإبقاء على زر «أمر عمل PDF» للبلاغات المكتملة وزر «حذف البلاغ» للإدارة العليا:
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -51,13 +52,13 @@
 
     <!-- User Banner -->
     <section id="userBanner" class="hidden rounded-2xl bg-gradient-to-l from-jhc to-primary text-white p-4 shadow">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-col gap-3">
         <div>
           <div id="bannerRole" class="text-xs text-emerald-100"></div>
           <div id="bannerName" class="text-lg font-bold"></div>
           <div id="bannerDept" class="text-xs text-slate-100/90"></div>
         </div>
-        <div class="flex flex-wrap gap-2 justify-end shrink-0">
+        <div class="flex flex-wrap gap-2">
           <button id="staffNewReqBtn" onclick="openStaffRequestModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500/90 hover:bg-emerald-500 text-white text-xs font-bold">+ طلب جديد</button>
           <button id="qrModalBtn" onclick="openQrModal()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold">باركود الأقسام</button>
           <a id="exportBtn" href="/api/export/excel" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-center">تصدير Excel</a>
@@ -383,7 +384,7 @@
     async function pollNewRequestsAlert() {
       if (!currentUser || currentUser.role === 'nurse') return;
       try {
-        const res = await fetch('/api/requests');
+        const res = await fetch('/api/requests', { credentials: 'include' });
         const data = await res.json();
         const rows = data.requests || [];
         if (!rows.length) return;
@@ -494,8 +495,8 @@
     }
 
     async function checkAuth() {
-      const res = await fetch('/api/me');
-      const data = await res.json();
+      const res = await fetch('/api/me', { credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
       currentUser = data.user || null;
       renderLayout();
     }
@@ -533,18 +534,29 @@
     }
 
     async function login() {
-      await requestSiteAlertPermission();
       const mobile = document.getElementById('loginMobile').value.trim();
       const password = document.getElementById('loginPassword').value;
-      const res = await fetch('/api/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile, password })
-      });
-      const data = await res.json();
-      if (!data.ok) { document.getElementById('loginMsg').textContent = data.error || 'تعذر الدخول'; return; }
-      document.getElementById('loginMsg').textContent = '';
-      currentUser = data.user;
-      renderLayout();
+      const msgEl = document.getElementById('loginMsg');
+      msgEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mobile, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          msgEl.textContent = data.error || `تعذر الدخول (${res.status})`;
+          return;
+        }
+        currentUser = data.user;
+        renderLayout();
+        requestSiteAlertPermission();
+      } catch (e) {
+        msgEl.textContent = 'تعذر الاتصال بالخادم';
+      }
     }
 
     async function registerAccount() {
@@ -553,7 +565,7 @@
       const regMsg = document.getElementById('regMsg');
       if (!name || !mobile) { regMsg.textContent = 'الاسم (*) ورقم الجوال (*) مطلوبان.'; return; }
       const res = await fetch('/api/register', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, mobile, department: document.getElementById('regDept').value.trim(), password: document.getElementById('regPass').value || '123456' })
       });
       const data = await res.json();
@@ -563,7 +575,7 @@
     async function logout() {
       clearInterval(alertPollTimer);
       lastSeenRequestId = 0;
-      await fetch('/api/logout', { method: 'POST' });
+      await fetch('/api/logout', { method: 'POST', credentials: 'include' });
       currentUser = null; closeStaffRequestModal(); closeQrModal(); renderLayout();
     }
 
@@ -614,7 +626,7 @@
           idempotency_key: pendingIdempotencyKey
         };
         const res = await fetch('/api/requests', {
-          method: 'POST',
+          method: 'POST', credentials: 'include',
           headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': pendingIdempotencyKey },
           body: JSON.stringify(payload)
         });
@@ -647,7 +659,7 @@
 
     async function loadTrackedRequests() {
       const mobile = document.getElementById('trackMobile').value.trim();
-      const res = await fetch(mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests');
+      const res = await fetch(mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests', { credentials: 'include' });
       const data = await res.json();
       const box = document.getElementById('trackList');
       const list = data.requests || [];
@@ -673,11 +685,11 @@
     async function loadStaffRequests() {
       const superAdmin = isSuperAdmin(currentUser);
       if (superAdmin) {
-        const tr = await fetch('/api/technicians');
+        const tr = await fetch('/api/technicians', { credentials: 'include' });
         const td = await tr.json();
         technicians = td.technicians || [];
       }
-      const res = await fetch(currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests');
+      const res = await fetch(currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests', { credentials: 'include' });
       const data = await res.json();
       const rows = data.requests || [];
       document.getElementById('cntNew').textContent = rows.filter(r => ['جديد', 'موجّه'].includes(r.status)).length;
@@ -733,7 +745,7 @@
 
     async function deleteRequest(reqId, code) {
       if (!confirm(`تأكيد حذف البلاغ ${code} نهائياً؟`)) return;
-      const res = await fetch(`/api/requests/${reqId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/requests/${reqId}`, { method: 'DELETE', credentials: 'include' });
       const data = await res.json();
       if (!data.ok) return alert(data.error || 'تعذر حذف البلاغ');
       loadStaffRequests();
@@ -742,14 +754,14 @@
     async function assignTech(reqId) {
       const techId = document.getElementById(`assign_${reqId}`).value;
       if (!techId) return;
-      const res = await fetch(`/api/requests/${reqId}/assign`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tech_id: Number(techId) }) });
+      const res = await fetch(`/api/requests/${reqId}/assign`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tech_id: Number(techId) }) });
       const data = await res.json();
       if (!data.ok) return alert(data.error);
       loadStaffRequests();
     }
 
     async function updateStatus(reqId, action) {
-      const res = await fetch(`/api/requests/${reqId}/status`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+      const res = await fetch(`/api/requests/${reqId}/status`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
       const data = await res.json();
       if (!data.ok) return alert(data.error);
       loadStaffRequests();
@@ -757,7 +769,7 @@
 
     async function loadInventory() {
       const superAdmin = isSuperAdmin(currentUser);
-      const res = await fetch('/api/inventory');
+      const res = await fetch('/api/inventory', { credentials: 'include' });
       const data = await res.json();
       const box = document.getElementById('inventoryList');
       const items = data.inventory || [];
@@ -798,7 +810,7 @@
         full_count: Number(document.getElementById('invFull').value || 0),
         empty_count: Number(document.getElementById('invEmpty').value || 0)
       };
-      const res = await fetch('/api/inventory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch('/api/inventory', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json();
       document.getElementById('invMsg').textContent = data.ok ? 'تمت الإضافة' : (data.error || 'تعذر الإضافة');
       if (data.ok) loadInventory();
@@ -816,14 +828,14 @@
         full_count: Math.max(0, Number(document.getElementById(`inv_full_${id}`).value || 0)),
         empty_count: Math.max(0, Number(document.getElementById(`inv_empty_${id}`).value || 0))
       };
-      const res = await fetch(`/api/inventory/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch(`/api/inventory/${id}`, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json();
       document.getElementById('invMsg').textContent = data.ok ? 'تم حفظ المخزون' : (data.error || 'تعذر التحديث');
       if (data.ok) loadInventory();
     }
 
     async function loadUsers() {
-      const res = await fetch('/api/users');
+      const res = await fetch('/api/users', { credentials: 'include' });
       const data = await res.json();
       const box = document.getElementById('usersList');
       const superAdmin = isSuperAdmin(currentUser);
@@ -860,7 +872,7 @@
       const mobile = document.getElementById('newUserMobile').value.trim();
       if (!name || !mobile) return alert('الاسم ورقم الجوال مطلوبان');
       const res = await fetch('/api/users/create', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, mobile, password: document.getElementById('newUserPass').value.trim() || '123456', role: document.getElementById('newUserRole').value, department: document.getElementById('newUserDept').value.trim(), active: true })
       });
       const data = await res.json();
@@ -870,14 +882,14 @@
     }
 
     async function saveUserRole(uid, role, active) {
-      const res = await fetch(`/api/users/${uid}/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, active: !!active }) });
+      const res = await fetch(`/api/users/${uid}/update`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role, active: !!active }) });
       const data = await res.json();
       if (!data.ok) alert(data.error || 'تعذر تحديث الدور');
       loadUsers();
     }
 
     async function toggleUser(uid) {
-      const res = await fetch(`/api/users/${uid}/toggle`, { method: 'POST' });
+      const res = await fetch(`/api/users/${uid}/toggle`, { method: 'POST', credentials: 'include' });
       const data = await res.json();
       if (!data.ok) alert(data.error || 'تعذر تغيير الحالة');
       loadUsers();
@@ -888,3 +900,4 @@
   </script>
 </body>
 </html>
+
