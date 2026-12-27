@@ -221,6 +221,11 @@
           <input id="newUserDept" placeholder="القسم" value="قسم الميكانيكا - الغازات الطبية" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm" />
           <button id="addUserBtn" onclick="addUser()" class="w-full py-2.5 rounded-xl bg-jhc text-white font-bold text-sm">إضافة وتفعيل</button>
         </div>
+
+        <div class="flex items-center justify-between px-1">
+          <div id="usersSummary" class="text-xs font-bold text-slate-600 dark:text-slate-300"></div>
+          <button onclick="loadUsers()" class="text-xs font-bold text-primary dark:text-sky-400">تحديث القائمة</button>
+        </div>
         <div id="usersList" class="space-y-2.5"></div>
       </div>
     </section>
@@ -293,6 +298,14 @@
 
   <script>
     const SUPER_ADMIN_MOBILES = new Set(['0509689622', '0538148424', '0542529027']);
+    const ROLE_LABELS = {
+      admin: 'مدير نظام',
+      engineer: 'مهندس',
+      supervisor: 'مشرف',
+      technician: 'فني',
+      nurse: 'ممرض'
+    };
+
     let currentUser = null;
     let technicians = [];
     let currentFilter = '';
@@ -383,7 +396,7 @@
     async function pollNewRequestsAlert() {
       if (!currentUser || currentUser.role === 'nurse') return;
       try {
-        const res = await fetch('/api/requests', { credentials: 'include' });
+        const res = await fetch('/api/requests', { credentials: 'include', cache: 'no-store' });
         const data = await res.json();
         const rows = data.requests || [];
         if (!rows.length) return;
@@ -494,7 +507,7 @@
     }
 
     async function checkAuth() {
-      const res = await fetch('/api/me', { credentials: 'include' });
+      const res = await fetch('/api/me', { credentials: 'include', cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       currentUser = data.user || null;
       renderLayout();
@@ -517,7 +530,7 @@
 
       if (currentUser) {
         const superAdmin = isSuperAdmin(currentUser);
-        document.getElementById('bannerRole').textContent = superAdmin ? 'صلاحية إدارة عليا (Super Admin)' : currentUser.role;
+        document.getElementById('bannerRole').textContent = superAdmin ? 'صلاحية إدارة عليا (Super Admin)' : (ROLE_LABELS[currentUser.role] || currentUser.role);
         document.getElementById('bannerName').textContent = currentUser.name;
         document.getElementById('bannerDept').textContent = currentUser.department;
 
@@ -658,7 +671,7 @@
 
     async function loadTrackedRequests() {
       const mobile = document.getElementById('trackMobile').value.trim();
-      const res = await fetch(mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests', { credentials: 'include' });
+      const res = await fetch(mobile ? `/api/requests?mobile=${encodeURIComponent(mobile)}` : '/api/requests', { credentials: 'include', cache: 'no-store' });
       const data = await res.json();
       const box = document.getElementById('trackList');
       const list = data.requests || [];
@@ -671,10 +684,22 @@
       `).join('') : '<div class="text-sm text-slate-500">لا توجد طلبات مطابقة.</div>';
     }
 
+    function setNavActive(tab) {
+      const map = { requests: 'navReq', inventory: 'navInv', users: 'navUsers' };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = key === tab
+          ? 'py-3 text-xs font-bold text-jhc dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30'
+          : 'py-3 text-xs font-semibold text-slate-500 dark:text-slate-400';
+      });
+    }
+
     function switchStaffTab(tab) {
       document.getElementById('tabRequestsPanel').classList.toggle('hidden', tab !== 'requests');
       document.getElementById('tabInventoryPanel').classList.toggle('hidden', tab !== 'inventory');
       document.getElementById('tabUsersPanel').classList.toggle('hidden', tab !== 'users');
+      setNavActive(tab);
       if (tab === 'requests') loadStaffRequests();
       if (tab === 'inventory') loadInventory();
       if (tab === 'users') loadUsers();
@@ -684,12 +709,16 @@
     async function loadStaffRequests() {
       const superAdmin = isSuperAdmin(currentUser);
       if (superAdmin) {
-        const tr = await fetch('/api/technicians', { credentials: 'include' });
-        const td = await tr.json();
-        technicians = td.technicians || [];
+        try {
+          const tr = await fetch('/api/technicians', { credentials: 'include', cache: 'no-store' });
+          const td = await tr.json().catch(() => ({}));
+          technicians = Array.isArray(td.technicians) ? td.technicians : [];
+        } catch (e) {
+          technicians = [];
+        }
       }
-      const res = await fetch(currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests', { credentials: 'include' });
-      const data = await res.json();
+      const res = await fetch(currentFilter ? `/api/requests?status=${encodeURIComponent(currentFilter)}` : '/api/requests', { credentials: 'include', cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
       const rows = data.requests || [];
       document.getElementById('cntNew').textContent = rows.filter(r => ['جديد', 'موجّه'].includes(r.status)).length;
       document.getElementById('cntProg').textContent = rows.filter(r => r.status === 'قيد التنفيذ').length;
@@ -768,9 +797,13 @@
 
     async function loadInventory() {
       const superAdmin = isSuperAdmin(currentUser);
-      const res = await fetch('/api/inventory', { credentials: 'include' });
-      const data = await res.json();
+      const res = await fetch('/api/inventory', { credentials: 'include', cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
       const box = document.getElementById('inventoryList');
+      if (!res.ok || data.ok === false) {
+        box.innerHTML = `<div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 text-xs font-bold">${data.detail || data.error || 'تعذر تحميل المخزون'}</div>`;
+        return;
+      }
       const items = data.inventory || [];
       box.innerHTML = items.length ? items.map(item => `
         <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
@@ -834,20 +867,34 @@
     }
 
     async function loadUsers() {
-      const res = await fetch('/api/users', { credentials: 'include' });
-      const data = await res.json();
       const box = document.getElementById('usersList');
+      const summaryEl = document.getElementById('usersSummary');
+      const res = await fetch('/api/users', { credentials: 'include', cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        summaryEl.textContent = '';
+        box.innerHTML = `<div class="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 text-xs font-bold">${data.detail || data.error || `تعذر تحميل المستخدمين (${res.status})`}</div>`;
+        return;
+      }
+
+      const users = Array.isArray(data.users) ? data.users : [];
+      const techCount = users.filter(u => u.role === 'technician').length;
+      const activeCount = users.filter(u => u.active).length;
+      summaryEl.textContent = `إجمالي المستخدمين: ${users.length} | الفنيون: ${techCount} | المفعلون: ${activeCount}`;
+
       const superAdmin = isSuperAdmin(currentUser);
-      box.innerHTML = (data.users || []).map(u => {
+      box.innerHTML = users.length ? users.map(u => {
         const isLockedSuper = SUPER_ADMIN_MOBILES.has(String(u.mobile || '').trim()) || u.id === currentUser.id;
+        const roleLabel = ROLE_LABELS[u.role] || u.role;
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-sm flex items-center gap-2">
+              <div class="font-bold text-sm flex items-center gap-2 flex-wrap">
                 <span>${u.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${roleLabel}</span>
                 ${isLockedSuper ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">مقفل</span>' : ''}
               </div>
-              <div class="text-xs text-slate-500">${u.mobile} | ${u.department}</div>
+              <div class="text-xs text-slate-500">${u.mobile} | ${u.department || ''}</div>
             </div>
             <div class="flex items-center gap-2">
               ${superAdmin ? `
@@ -857,13 +904,13 @@
                   <option value="supervisor" ${u.role==='supervisor'?'selected':''}>مشرف</option>
                   <option value="technician" ${u.role==='technician'?'selected':''}>فني</option>
                   <option value="nurse" ${u.role==='nurse'?'selected':''}>ممرض</option>
-                </select>` : `<span class="text-xs font-semibold">${u.role}</span>`}
+                </select>` : `<span class="text-xs font-semibold">${roleLabel}</span>`}
               <button ${isLockedSuper ? 'disabled' : ''} onclick="toggleUser(${u.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} ${isLockedSuper ? 'opacity-50 cursor-not-allowed' : ''}">
                 ${u.active ? 'مفعل' : 'معطل'}
               </button>
             </div>
           </div>`;
-      }).join('');
+      }).join('') : '<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500">لا يوجد مستخدمون مسجلون.</div>';
     }
 
     async function addUser() {
