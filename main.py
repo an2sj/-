@@ -50,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.7.0")
+app = FastAPI(title="MGMS API", version="2.8.0")
 
 
 def now_iso() -> str:
@@ -144,6 +144,10 @@ def init_db() -> None:
                 """
             )
             db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'technician'")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT 'قسم الميكانيكا - الغازات الطبية'")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS active INTEGER NOT NULL DEFAULT 1")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TEXT")
             db.execute(
                 """
                 DO $$
@@ -931,8 +935,15 @@ def api_list_users(request: Request):
     try:
         user = get_current_user(request, db)
         require_super_admin(user)
-        rows = db.execute("SELECT id, name, mobile, role, department, active, created_at FROM users ORDER BY id ASC").fetchall()
-        return {"ok": True, "users": [serialize_user(r) for r in rows]}
+        rows = db.execute("SELECT * FROM users ORDER BY id ASC").fetchall()
+        users = []
+        for r in rows:
+            d = serialize_user(r)
+            d.setdefault("role", "technician")
+            d.setdefault("department", "قسم الميكانيكا - الغازات الطبية")
+            d.setdefault("created_at", "")
+            users.append(d)
+        return {"ok": True, "users": users}
     finally:
         db.close()
 
