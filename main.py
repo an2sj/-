@@ -50,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.2.0")
+app = FastAPI(title="MGMS API", version="2.3.0")
 
 
 def now_iso() -> str:
@@ -156,6 +156,7 @@ def init_db() -> None:
                 )
                 """
             )
+            db.execute("ALTER TABLE inventory ADD COLUMN IF NOT EXISTS updated_at TEXT")
             db.execute(
                 """
                 CREATE TABLE IF NOT EXISTS requests (
