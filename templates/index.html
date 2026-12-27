@@ -702,8 +702,14 @@
         if (r.status === 'قيد التنفيذ') {
           actions.push(`<button onclick="updateStatus(${r.id}, 'complete')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">تم الإنجاز</button>`);
         }
+        if (r.status === 'مكتمل') {
+          actions.push(`<a href="/api/requests/${r.id}/work-order.pdf" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">أمر عمل PDF</a>`);
+        }
         if (r.status !== 'مكتمل' && r.status !== 'ملغى' && superAdmin) {
           actions.push(`<button onclick="updateStatus(${r.id}, 'cancel')" class="px-3 py-2 rounded-xl bg-red-600/10 text-red-600 text-xs font-bold">إلغاء</button>`);
+        }
+        if (superAdmin) {
+          actions.push(`<button onclick="deleteRequest(${r.id}, '${r.request_code}')" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">حذف البلاغ</button>`);
         }
 
         return `
@@ -723,6 +729,14 @@
             ${actions.length ? `<div class="flex flex-wrap gap-2 pt-2">${actions.join('')}</div>` : ''}
           </div>`;
       }).join('') : '<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 text-sm text-slate-500">لا توجد بلاغات حالياً.</div>';
+    }
+
+    async function deleteRequest(reqId, code) {
+      if (!confirm(`تأكيد حذف البلاغ ${code} نهائياً؟`)) return;
+      const res = await fetch(`/api/requests/${reqId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || 'تعذر حذف البلاغ');
+      loadStaffRequests();
     }
 
     async function assignTech(reqId) {
