@@ -300,6 +300,10 @@
     let submittingRequest = false;
     let pendingIdempotencyKey = null;
 
+    let alertAudioCtx = null;
+    let lastSeenRequestId = 0;
+    let alertPollTimer = null;
+
     const GAS_OPTIONS = [
       { value: 'أكسجين طبي (O₂)', ar: 'أكسجين طبي (O₂)', en: 'Medical Oxygen (O₂)' },
       { value: 'هواء طبي (Medical Air)', ar: 'هواء طبي (Medical Air)', en: 'Medical Air' },
@@ -325,6 +329,88 @@
 
     function makeIdempotencyKey() {
       return (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    }
+
+    function playAlertChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
+        if (alertAudioCtx.state === 'suspended') alertAudioCtx.resume();
+
+        const now = alertAudioCtx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = alertAudioCtx.createOscillator();
+          const gain = alertAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(alertAudioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    async function requestSiteAlertPermission() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      playAlertChime();
+    }
+
+    function showSiteToast(title, body) {
+      playAlertChime();
+      let toast = document.getElementById('mgmsAlertToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'mgmsAlertToast';
+        toast.className = 'fixed top-16 inset-x-4 z-50 max-w-md mx-auto rounded-2xl bg-slate-900 text-white border border-emerald-400/50 shadow-xl px-4 py-3 text-xs space-y-1';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = `<div class="font-bold text-emerald-300">${title}</div><div>${body}</div>`;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => toast.classList.add('hidden'), 6000);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    async function pollNewRequestsAlert() {
+      if (!currentUser || currentUser.role === 'nurse') return;
+      try {
+        const res = await fetch('/api/requests');
+        const data = await res.json();
+        const rows = data.requests || [];
+        if (!rows.length) return;
+        const maxId = Math.max(...rows.map(r => Number(r.id || 0)));
+        if (lastSeenRequestId === 0) {
+          lastSeenRequestId = maxId;
+          return;
+        }
+        const fresh = rows.filter(r => Number(r.id || 0) > lastSeenRequestId);
+        if (fresh.length) {
+          lastSeenRequestId = maxId;
+          const top = fresh[0];
+          showSiteToast(
+            `بلاغ غازات جديد: ${top.request_code || ''}`,
+            `${top.department || ''} — ${top.gas_name || ''} × ${top.quantity || 1}`
+          );
+          if (!document.getElementById('tabRequestsPanel').classList.contains('hidden')) {
+            loadStaffRequests();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function startAlertPolling() {
+      clearInterval(alertPollTimer);
+      pollNewRequestsAlert();
+      alertPollTimer = setInterval(pollNewRequestsAlert, 12000);
     }
 
     function populateSelect(id, options) {
@@ -441,11 +527,13 @@
         document.getElementById('addUserBox').classList.toggle('hidden', !superAdmin);
         document.getElementById('invAddBox').classList.toggle('hidden', !superAdmin);
 
+        startAlertPolling();
         switchStaffTab('requests');
       }
     }
 
     async function login() {
+      await requestSiteAlertPermission();
       const mobile = document.getElementById('loginMobile').value.trim();
       const password = document.getElementById('loginPassword').value;
       const res = await fetch('/api/login', {
@@ -473,6 +561,8 @@
     }
 
     async function logout() {
+      clearInterval(alertPollTimer);
+      lastSeenRequestId = 0;
       await fetch('/api/logout', { method: 'POST' });
       currentUser = null; closeStaffRequestModal(); closeQrModal(); renderLayout();
     }
