@@ -1,7 +1,6 @@
 import hashlib
 import hmac
 import io
-import json
 import os
 import secrets
 import sqlite3
@@ -51,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.1.0")
+app = FastAPI(title="MGMS API", version="2.2.0")
 
 
 def now_iso() -> str:
@@ -302,6 +301,83 @@ def require_super_admin(user: dict[str, Any] | None) -> None:
         raise HTTPException(status_code=403, detail="الصلاحية محصورة في الإدارة العليا فقط")
 
 
+def _pdf_escape(text: str) -> str:
+    return (
+        str(text or "")
+        .replace("\\", "\\\\")
+        .replace("(", "\\(")
+        .replace(")", "\\)")
+    )
+
+
+def build_work_order_pdf(req: dict[str, Any]) -> bytes:
+    """توليد ملف PDF لأمر العمل المكتمل بدون مكتبات خارجية."""
+    lines = [
+        "Jazan Health Cluster - Prince Mohammed bin Nasser Hospital",
+        "MGMS - Medical Gas Work Order (Completed)",
+        "------------------------------------------------------------",
+        f"Work Order Code : {req.get('request_code', '')}",
+        f"Status          : {req.get('status', '')}",
+        f"Priority        : {req.get('priority', '')}",
+        f"Department      : {req.get('department', '')}",
+        f"Location / Room : {req.get('location', '')}",
+        f"Gas Type        : {req.get('gas_name', '')}",
+        f"Cylinder Size   : {req.get('cylinder_size', '')}",
+        f"Quantity        : {req.get('quantity', 1)}",
+        f"Requester Name  : {req.get('requester_name', '')}",
+        f"Requester Phone : {req.get('requester_mobile', '')}",
+        f"Assigned Tech   : {req.get('assigned_to') or 'Unassigned'}",
+        f"Notes           : {req.get('notes') or '-'}",
+        f"Created At      : {req.get('created_at') or '-'}",
+        f"Received At     : {req.get('received_at') or '-'}",
+        f"Completed At    : {req.get('completed_at') or '-'}",
+        "------------------------------------------------------------",
+        "Authorized by MGMS Super Admins (0509689622 / 0538148424 / 0542529027)",
+    ]
+
+    content_parts = ["BT", "/F1 11 Tf", "50 760 Td", "18 TL"]
+    for idx, line in enumerate(lines):
+        if idx == 0:
+            content_parts.append("/F1 14 Tf")
+            content_parts.append(f"({_pdf_escape(line)}) Tj")
+            content_parts.append("/F1 11 Tf")
+        else:
+            content_parts.append(f"T* ({_pdf_escape(line)}) Tj")
+    content_parts.append("ET")
+    stream_bytes = "\n".join(content_parts).encode("latin-1", errors="replace")
+
+    objects: list[bytes] = []
+    objects.append(b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n")
+    objects.append(b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n")
+    objects.append(
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+        b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n"
+    )
+    objects.append(b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n")
+    objects.append(
+        f"5 0 obj << /Length {len(stream_bytes)} >> stream\n".encode("ascii")
+        + stream_bytes
+        + b"\nendstream endobj\n"
+    )
+
+    pdf = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objects:
+        offsets.append(len(pdf))
+        pdf.extend(obj)
+
+    xref_pos = len(pdf)
+    pdf.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+    pdf.extend(b"0000000000 65535 f \n")
+    for off in offsets[1:]:
+        pdf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+
+    pdf.extend(
+        f"trailer << /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii")
+    )
+    return bytes(pdf)
+
+
 class LoginPayload(BaseModel):
     mobile: str
     password: str
@@ -519,6 +595,55 @@ def api_list_requests(request: Request, status: str = "", mobile: str = ""):
         sql += " ORDER BY id DESC"
         rows = db.execute(sql, params).fetchall()
         return {"ok": True, "requests": [dict(r) for r in rows]}
+    finally:
+        db.close()
+
+
+@app.get("/api/requests/{req_id}/work-order.pdf")
+def api_request_work_order_pdf(req_id: int, request: Request):
+    db = get_db()
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            raise HTTPException(status_code=401, detail="يجب تسجيل الدخول")
+
+        row = db.execute("SELECT * FROM requests WHERE id = ?", (req_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="البلاغ غير موجود")
+
+        req = dict(row)
+        super_admin = is_super_admin(user)
+        if not super_admin and req.get("assigned_tech_id") != user["id"]:
+            raise HTTPException(status_code=403, detail="غير مصرح لك بتحميل أمر العمل")
+
+        if req.get("status") != "مكتمل":
+            raise HTTPException(status_code=400, detail="أمر العمل PDF متاح بعد إتمام البلاغ فقط")
+
+        pdf_bytes = build_work_order_pdf(req)
+        filename = f"work-order-{req.get('request_code', req_id)}.pdf"
+        return StreamingResponse(
+            io.BytesIO(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    finally:
+        db.close()
+
+
+@app.delete("/api/requests/{req_id}")
+def api_delete_request(req_id: int, request: Request):
+    db = get_db()
+    try:
+        user = get_current_user(request, db)
+        require_super_admin(user)
+
+        row = db.execute("SELECT id FROM requests WHERE id = ?", (req_id,)).fetchone()
+        if not row:
+            return {"ok": False, "error": "البلاغ غير موجود"}
+
+        db.execute("DELETE FROM requests WHERE id = ?", (req_id,))
+        db.commit()
+        return {"ok": True}
     finally:
         db.close()
 
