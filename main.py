@@ -50,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.3.0")
+app = FastAPI(title="MGMS API", version="2.4.0")
 
 
 def now_iso() -> str:
@@ -141,6 +141,20 @@ def init_db() -> None:
                     active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL
                 )
+                """
+            )
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT")
+            db.execute(
+                """
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'users' AND column_name = 'password'
+                    ) THEN
+                        UPDATE users SET password_hash = password WHERE password_hash IS NULL;
+                    END IF;
+                END $$;
                 """
             )
             db.execute(
@@ -274,6 +288,7 @@ def on_startup() -> None:
 def serialize_user(row: Any) -> dict[str, Any]:
     d = dict(row)
     d.pop("password_hash", None)
+    d.pop("password", None)
     d["active"] = bool(d.get("active", 1))
     return d
 
@@ -479,16 +494,20 @@ def api_login(payload: LoginPayload):
     db = get_db()
     try:
         row = db.execute("SELECT * FROM users WHERE mobile = ?", (mobile,)).fetchone()
-        if not row or not verify_password(payload.password, row["password_hash"]):
+        if not row:
             return {"ok": False, "error": "رقم الجوال أو كلمة المرور غير صحيحة"}
-        if not row["active"]:
+        row_dict = dict(row)
+        stored_pass = row_dict.get("password_hash") or row_dict.get("password") or ""
+        if not verify_password(payload.password, stored_pass):
+            return {"ok": False, "error": "رقم الجوال أو كلمة المرور غير صحيحة"}
+        if not row_dict.get("active", 1):
             return {"ok": False, "error": "الحساب غير مفعل بعد"}
 
-        user = serialize_user(row)
+        user = serialize_user(row_dict)
         resp = JSONResponse({"ok": True, "user": user})
         resp.set_cookie(
             key=SESSION_COOKIE,
-            value=sign_token(int(row["id"])),
+            value=sign_token(int(row_dict["id"])),
             httponly=True,
             samesite="lax",
             max_age=60 * 60 * 24 * 14,
