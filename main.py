@@ -50,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.5.0")
+app = FastAPI(title="MGMS API", version="2.6.0")
 
 
 def now_iso() -> str:
@@ -376,7 +376,7 @@ def build_work_order_html(req: dict[str, Any]) -> str:
   .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }}
   .box {{ border: 1px solid #374151; padding: 8px; min-height: 90px; font-size: 12px; }}
   .box-title {{ font-weight: 700; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; margin-bottom: 6px; }}
-  .sign-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; margin-top: 8px; }}
+  .sign-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; margin-top: 8px; }}
   .sign-box {{ border: 1px solid #374151; padding: 8px; min-height: 68px; }}
   .footer-lines {{ font-size: 12px; line-height: 2.1; margin-top: 8px; }}
   @media print {{ .no-print {{ display: none; }} body {{ padding: 0; }} }}
@@ -405,8 +405,8 @@ def build_work_order_html(req: dict[str, Any]) -> str:
 
   <table>
     <tr>
-      <th>المستشفى / Hospital</th><td>تجمع جازان الصحي</td>
-      <th>المبنى / Building</th><td>الخدمات / الطبية</td>
+      <th>المستشفى / Hospital</th><td>مستشفى الأمير محمد بن ناصر</td>
+      <th>المبنى / Building</th><td></td>
       <th>الدور / Floor</th><td>-</td>
     </tr>
     <tr>
@@ -446,9 +446,8 @@ def build_work_order_html(req: dict[str, Any]) -> str:
   </table>
 
   <div class="sign-grid">
-    <div class="sign-box"><strong>مدير المشروع / Project Manager:</strong><br>أنس جبران</div>
+    <div class="sign-box"><strong>مهندس الميكانيكا / Mechanical Eng.:</strong><br>—</div>
     <div class="sign-box"><strong>الفني / Technician:</strong><br>{assigned or '—'}</div>
-    <div class="sign-box"><strong>مهندس المقاول / Contractor Eng.:</strong><br>—</div>
   </div>
 
   <div class="footer-lines">
