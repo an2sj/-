@@ -50,7 +50,7 @@ DEFAULT_USERS = [
     ("راجي كومار", "0539801453", "123456", "technician", "قسم الميكانيكا - الغازات الطبية", 1),
 ]
 
-app = FastAPI(title="MGMS API", version="2.6.0")
+app = FastAPI(title="MGMS API", version="2.7.0")
 
 
 def now_iso() -> str:
@@ -358,102 +358,123 @@ def build_work_order_html(req: dict[str, Any]) -> str:
 <meta charset="UTF-8" />
 <title>أمر عمل - {code}</title>
 <style>
-  @page {{ size: A4 portrait; margin: 10mm; }}
-  body {{ font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 12px; color: #111; background: #fff; }}
-  .sheet {{ border: 2px solid #1f2937; padding: 10px; max-width: 820px; margin: auto; }}
-  .top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid #1f2937; padding-bottom: 8px; margin-bottom: 8px; }}
-  .brand-wrap {{ display: flex; align-items: center; gap: 10px; }}
-  .logo {{ width: 58px; height: 58px; object-fit: contain; border-radius: 8px; border: 1px solid #d1d5db; padding: 2px; background: #fff; }}
-  .brand {{ font-weight: 700; font-size: 16px; color: #0f5c4d; }}
-  .title {{ text-align: center; font-weight: 700; font-size: 17px; }}
-  .meta {{ font-size: 12px; text-align: left; line-height: 1.7; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }}
-  th, td {{ border: 1px solid #374151; padding: 6px; vertical-align: middle; }}
+  @page {{ size: A4 portrait; margin: 6mm; }}
+  * {{ box-sizing: border-box; }}
+  body {{ font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 6px; color: #111; background: #fff; }}
+  .sheet {{
+    width: 100%;
+    max-width: 198mm;
+    min-height: 277mm;
+    margin: auto;
+    border: 2px solid #1f2937;
+    padding: 4mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }}
+  .top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 2px solid #1f2937; padding-bottom: 6px; margin-bottom: 6px; }}
+  .brand-wrap {{ display: flex; align-items: center; gap: 8px; }}
+  .logo {{ width: 52px; height: 52px; object-fit: contain; border-radius: 6px; border: 1px solid #d1d5db; padding: 2px; background: #fff; }}
+  .brand {{ font-weight: 700; font-size: 14px; color: #0f5c4d; }}
+  .title {{ text-align: center; font-weight: 700; font-size: 15px; line-height: 1.35; }}
+  .meta {{ font-size: 11px; text-align: left; line-height: 1.55; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 6px; table-layout: fixed; }}
+  th, td {{ border: 1px solid #374151; padding: 4px 5px; vertical-align: middle; word-wrap: break-word; }}
   th {{ background: #f3f4f6; font-weight: 700; }}
-  .en {{ font-size: 10px; color: #4b5563; font-weight: 400; }}
+  .en {{ font-size: 9px; color: #4b5563; font-weight: 400; }}
   .center {{ text-align: center; }}
-  .chk {{ font-size: 16px; }}
-  .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }}
-  .box {{ border: 1px solid #374151; padding: 8px; min-height: 90px; font-size: 12px; }}
-  .box-title {{ font-weight: 700; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; margin-bottom: 6px; }}
-  .sign-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; margin-top: 8px; }}
-  .sign-box {{ border: 1px solid #374151; padding: 8px; min-height: 68px; }}
-  .footer-lines {{ font-size: 12px; line-height: 2.1; margin-top: 8px; }}
-  @media print {{ .no-print {{ display: none; }} body {{ padding: 0; }} }}
+  .chk {{ font-size: 14px; }}
+  .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }}
+  .box {{ border: 1px solid #374151; padding: 6px 8px; min-height: 76px; font-size: 11px; }}
+  .box-title {{ font-weight: 700; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; margin-bottom: 4px; }}
+  .sign-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 11px; margin-top: 4px; }}
+  .sign-box {{ border: 1px solid #374151; padding: 6px 8px; min-height: 58px; }}
+  .footer-lines {{ font-size: 11px; line-height: 1.9; margin-top: 6px; }}
+  @media print {{
+    .no-print {{ display: none; }}
+    body {{ padding: 0; }}
+    .sheet {{ border: 2px solid #1f2937; min-height: auto; }}
+  }}
 </style>
 </head>
 <body>
-<div class="no-print" style="text-align:center;margin-bottom:10px;">
-  <button onclick="window.print()" style="padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer;">طباعة / حفظ PDF</button>
+<div class="no-print" style="text-align:center;margin-bottom:8px;">
+  <button onclick="window.print()" style="padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;">طباعة / حفظ PDF</button>
 </div>
 <div class="sheet">
-  <div class="top">
-    <div class="brand-wrap">
-      <img src="/jazan_health_logo.jpg" alt="شعار تجمع جازان الصحي" class="logo" onerror="this.style.display='none'" />
-      <div>
-        <div class="brand">سراكو — SRACO</div>
-        <div style="font-size:12px;">نموذج أمر عمل <span class="en">Job Order Form</span></div>
+  <div>
+    <div class="top">
+      <div class="brand-wrap">
+        <img src="/jazan_health_logo.jpg" alt="شعار تجمع جازان الصحي" class="logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand">سراكو — SRACO</div>
+          <div style="font-size:11px;">نموذج أمر عمل <span class="en">Job Order Form</span></div>
+        </div>
+      </div>
+      <div class="title">مستشفى الأمير محمد بن ناصر<br><span class="en">Jazan Health Cluster</span></div>
+      <div class="meta">
+        <div><strong>رقم الأمر:</strong> {code}</div>
+        <div><strong>التاريخ:</strong> {created_at}</div>
+        <div><strong>الأولوية:</strong> {priority}</div>
       </div>
     </div>
-    <div class="title">مستشفى الأمير محمد بن ناصر<br><span class="en">Jazan Health Cluster</span></div>
-    <div class="meta">
-      <div><strong>رقم الأمر:</strong> {code}</div>
-      <div><strong>التاريخ:</strong> {created_at}</div>
-      <div><strong>الأولوية:</strong> {priority}</div>
+
+    <table>
+      <tr>
+        <th>المستشفى / Hospital</th><td>مستشفى الأمير محمد بن ناصر</td>
+        <th>المبنى / Building</th><td></td>
+        <th>الدور / Floor</th><td>-</td>
+      </tr>
+      <tr>
+        <th>القسم / Department</th><td>{dept}</td>
+        <th>رقم الغرفة / Room</th><td>{loc}</td>
+        <th>المشرف / Supervisor</th><td></td>
+      </tr>
+      <tr>
+        <th>اسم طالب الصيانة</th><td>{requester}</td>
+        <th>رقم التحويلة / Ext.</th><td>{mobile}</td>
+        <th>الحالة / Status</th><td>{status}</td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>{trade_headers}</tr>
+      <tr>{trade_checks}</tr>
+    </table>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="box-title">وصف العمل / Job Description</div>
+        <div>{desc_text}</div>
+      </div>
+      <div class="box">
+        <div class="box-title">المواد المستخدمة / Material Used</div>
+        <div>{gas} — {size} | الكمية: {qty}</div>
+      </div>
     </div>
+
+    <table>
+      <tr>
+        <td class="center">☐ في الانتظار / WAITING</td>
+        <td class="center">☐ معلق / PENDING</td>
+        <td class="center">{'☑' if is_done else '☐'} تم الإصلاح / COMPLETED</td>
+      </tr>
+    </table>
   </div>
 
-  <table>
-    <tr>
-      <th>المستشفى / Hospital</th><td>مستشفى الأمير محمد بن ناصر</td>
-      <th>المبنى / Building</th><td></td>
-      <th>الدور / Floor</th><td>-</td>
-    </tr>
-    <tr>
-      <th>القسم / Department</th><td>{dept}</td>
-      <th>رقم الغرفة / Room</th><td>{loc}</td>
-      <th>المشرف / Supervisor</th><td>{assigned}</td>
-    </tr>
-    <tr>
-      <th>اسم طالب الصيانة</th><td>{requester}</td>
-      <th>رقم التحويلة / Ext.</th><td>{mobile}</td>
-      <th>الحالة / Status</th><td>{status}</td>
-    </tr>
-  </table>
-
-  <table>
-    <tr>{trade_headers}</tr>
-    <tr>{trade_checks}</tr>
-  </table>
-
-  <div class="grid-2">
-    <div class="box">
-      <div class="box-title">وصف العمل / Job Description</div>
-      <div>{desc_text}</div>
+  <div>
+    <div class="sign-grid">
+      <div class="sign-box"><strong>مهندس الميكانيكا / Mechanical Eng.:</strong><br>—</div>
+      <div class="sign-box"><strong>الفني / Technician:</strong><br>{assigned or '—'}</div>
     </div>
-    <div class="box">
-      <div class="box-title">المواد المستخدمة / Material Used</div>
-      <div>{gas} — {size} | الكمية: {qty}</div>
+
+    <div class="footer-lines">
+      <div>تاريخ نهاية أمر العمل: {completed_at or '____/____/2026'} &nbsp;&nbsp;&nbsp; مدة تنفيذ العمل: ____________</div>
+      <div>توقيع صاحب الطلب بانتهاء العمل: _______________________</div>
+      <div>اعتماد مشرف الصيانة من قبل الوزارة: _______________________</div>
     </div>
-  </div>
-
-  <table>
-    <tr>
-      <td class="center">☐ في الانتظار / WAITING</td>
-      <td class="center">☐ معلق / PENDING</td>
-      <td class="center">{'☑' if is_done else '☐'} تم الإصلاح / COMPLETED</td>
-    </tr>
-  </table>
-
-  <div class="sign-grid">
-    <div class="sign-box"><strong>مهندس الميكانيكا / Mechanical Eng.:</strong><br>—</div>
-    <div class="sign-box"><strong>الفني / Technician:</strong><br>{assigned or '—'}</div>
-  </div>
-
-  <div class="footer-lines">
-    <div>تاريخ نهاية أمر العمل: {completed_at or '____/____/2026'} &nbsp;&nbsp;&nbsp; مدة تنفيذ العمل: ____________</div>
-    <div>توقيع صاحب الطلب بانتهاء العمل: _______________________</div>
-    <div>اعتماد مشرف الصيانة من قبل الوزارة: _______________________</div>
   </div>
 </div>
 </body>
